@@ -1,7 +1,7 @@
 // Le Carnet d'anecdotes : fonctionne hors ligne.
 // Change le numéro de version quand tu mets à jour l'app.
-const CACHE = "carnet-v3";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "carnet-v11";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./anecdotes.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
