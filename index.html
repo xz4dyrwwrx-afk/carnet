@@ -138,6 +138,7 @@ textarea{min-height:120px;resize:vertical}
 input[type=search]{font-size:17px;padding:12px 14px;margin:4px 0 12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:15px "Source Serif 4",serif;cursor:pointer}
+.chips .favchip{color:var(--seal);border-color:var(--seal)}
 .chips button[aria-pressed=true]{background:var(--seal);border-color:var(--seal);color:#fff}
 .list .sub{display:block;font-size:14px;color:var(--soft);margin-top:2px}
 .morph{display:grid;place-items:center;min-height:clamp(96px,20vw,160px)}
@@ -270,7 +271,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <label>Titre<input id="fTitle" required maxlength="120" placeholder="Pourquoi la tour Eiffel grandit-elle l'été ?"></label>
     <div class="row">
       <label>Catégorie
-        <select id="fCat"><option>Histoire</option><option>Littérature</option><option>Sciences</option><option>Animaux</option><option>Langue</option><option>Géographie</option><option>Canada</option><option>Insolite</option></select>
+        <select id="fCat"><option>Histoire</option><option>Littérature</option><option>Sciences</option><option>Animaux</option><option>Langue</option><option>Géographie</option><option>France</option><option>Monde</option><option>Canada</option><option>Corps humain</option><option>Insolite</option></select>
       </label>
       <label>Anagramme (facultatif)<input id="fAna" maxlength="40" placeholder="ex. CHIEN → NICHE"></label>
     </div>
@@ -475,13 +476,15 @@ let query="",catF="";
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function renderList(){
   const list=all(),cats=[...new Set(list.map(x=>x.c))].sort((a,b)=>a.localeCompare(b,"fr"));
-  $("chips").innerHTML=["",...cats].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===catF}">${c?esc(c):"Toutes"}</button>`).join("");
+  const nf=list.filter(x=>favs.has(x.id)).length;
+  $("chips").innerHTML=["","\u2665",...cats].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===catF}"${c==="\u2665"?' class="favchip"':""}>${c===""?"Toutes":c==="\u2665"?`\u2665 Favoris (${nf})`:esc(c)}</button>`).join("");
   const words=norm(query).split(/\s+/).filter(Boolean);
   const rows=list.map((x,i)=>({x,i})).filter(({x})=>{
-    if(catF&&x.c!==catF)return false;
+    if(catF==="\u2665"){if(!favs.has(x.id))return false}else if(catF&&x.c!==catF)return false;
     if(!words.length)return true;
     const hay=norm([x.t,x.l,...paras(x),x.c,x.d,x.q&&x.q[0]].join(" "));
     return words.every(w=>hay.includes(w))});
+  if(catF==="\u2665"&&!rows.length){$("found").textContent="Aucun favori pour l'instant";$("list").innerHTML=`<li class="note">Touche le cœur au-dessus d'une carte pour l'ajouter ici.</li>`;return}
   $("found").textContent=rows.length===list.length?`${list.length} anecdotes`:`${rows.length} résultat${rows.length>1?"s":""} sur ${list.length}`;
   $("list").innerHTML=rows.length?rows.map(({x,i})=>{
     const hidden=qMode&&x.q&&!(x.id in ans);
