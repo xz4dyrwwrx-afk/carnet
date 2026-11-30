@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anecdotes">
+<meta name="theme-color" content="#5e1622">
+<title>Le Carnet d'anecdotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: lettré, malicieux, comme un feuillet d'almanach du XVIIIe.
+IDEA: une feuille imprimée au plomb, dont les caractères et les figures s'animent.
+PICTURE: chaque anecdote a sa figure animée : anagramme, frise, barres, compteur, ciel, couleurs.
+COLOUR and TYPE: papier blanc, bandeau bordeaux profond, sceau vermillon; IM Fell English + Source Serif 4.
+LAYOUT: question Vrai ou faux en grand dans le bandeau, puis la figure, puis le récit et le carnet.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17100f);
+--ink:light-dark(#1d1514,#f3ebe8);
+--soft:light-dark(#6a5754,#b9a6a2);
+--wine:light-dark(#5e1622,#3a0f16);
+--wineInk:#f8ecea;
+--seal:light-dark(#c8341f,#ff6a4d);
+--line:light-dark(#e6dcda,#3a2c2a);
+--card:light-dark(#fbf8f7,#211816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+header.band{padding-bottom:12px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.mast b{font:400 22px/1.1 "IM Fell English",serif}
+.mast span{color:var(--soft);font-size:14px}
+.hero{background:var(--wine);color:var(--wineInk)}
+.meta{font-size:14px;opacity:.85;margin:0 0 10px}
+h1{font:400 clamp(30px,5.6vw,48px)/1.08 "IM Fell English",serif;margin:0 0 22px;text-wrap:balance}
+h2{font:400 26px/1.15 "IM Fell English",serif;margin:1.4em 0 .5em}
+.stage{position:relative;margin:8px 0 14px}
+.stage[hidden]{display:none}
+.press{--fs:min(112px,calc(min(88vw,900px) * 1.15 / var(--n,8)));height:calc(var(--fs) * 1.3);width:min(100%,calc(var(--fs) * var(--n,8) * .95));margin-inline:auto}
+.press .l{position:absolute;top:0;height:100%;display:grid;place-items:center;
+font:400 var(--fs)/1 "IM Fell English",serif;transition:left 1.1s cubic-bezier(.6,.05,.2,1),color .6s}
+.press .l::after{content:"";position:absolute;left:8%;right:8%;bottom:4%;height:3px;background:rgba(255,255,255,.18);border-radius:2px}
+.press .l.sw{color:#ffb4a3}
+.tl{position:relative;height:190px}
+.tl-line{position:absolute;left:4%;right:4%;top:50%;height:3px;background:rgba(255,255,255,.4);transform:scaleX(0);transform-origin:left;transition:transform 1.2s ease}
+.go .tl-line{transform:none}
+.tl-pt{position:absolute;top:50%;opacity:0;transition:opacity .6s}
+.go .tl-pt{opacity:1}
+.tl-pt i{position:absolute;left:-8px;top:-7px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.18)}
+.tl-pt .lab{position:absolute;left:0;transform:translateX(-50%);width:max-content;max-width:min(40vw,250px);text-align:center;font-size:15px;line-height:1.25}
+.tl-pt.up .lab{bottom:20px}.tl-pt.dn .lab{top:20px}
+.tl-pt.l .lab{transform:translateX(-12px);text-align:left}
+.tl-pt.r .lab{transform:translateX(calc(-100% + 12px));text-align:right}
+.lab b{display:block;font:400 22px/1.1 "IM Fell English",serif}
+.bars{display:grid;gap:16px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:4px}
+.bar-top b{white-space:nowrap;font:400 24px/1 "IM Fell English",serif}
+.track{height:22px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:#fff;border-radius:6px;transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+.bar-row:nth-child(2) .fill{background:#ffb4a3}.bar-row:nth-child(3) .fill{background:#f0c987}
+.count{font:400 clamp(60px,15vw,136px)/1 "IM Fell English",serif;text-align:center;white-space:nowrap}
+.cap{text-align:center;font-size:16px;opacity:.9;margin:8px 0 0}
+.icons{display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,4vw,36px);height:clamp(84px,17vw,140px)}
+.icons svg{height:100%;width:auto;overflow:visible}
+.beat{animation:beat 1.3s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(1)}}
+.drop{animation:drop .9s cubic-bezier(.3,0,.5,1.3) both}
+@keyframes drop{from{transform:translateY(-140%);opacity:0}to{transform:none;opacity:1}}
+.shift{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,32px);align-items:center}
+.swatch{width:clamp(96px,20vw,150px);aspect-ratio:1;border-radius:50%;transition:background-color 2.6s ease;box-shadow:inset -12px -16px 0 rgba(0,0,0,.18),inset 10px 10px 0 rgba(255,255,255,.2)}
+.shift .lab b{font-size:clamp(24px,4vw,34px)}
+.shift .lab span{display:block;font-size:16px;opacity:.9;margin-top:6px}
+.sky{position:relative;height:clamp(150px,28vw,230px);border-radius:14px;overflow:hidden}
+.sky .a,.sky .b{position:absolute;inset:0}
+.sky .b{opacity:0;transition:opacity 3.2s ease}
+.sky.go .b{opacity:1}
+.sun{position:absolute;left:50%;width:56px;height:56px;margin-left:-28px;border-radius:50%;top:16%;transition:top 3.2s ease,background-color 3.2s ease;box-shadow:0 0 40px 10px rgba(255,240,200,.45)}
+.sky.go .sun{top:74%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:20%;background:rgba(20,10,10,.55)}
+.sky .tag{position:absolute;left:14px;top:10px;font-size:15px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.alpha{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px 4px}
+.alpha span{text-align:center;font:400 clamp(20px,5vw,42px)/1.35 "IM Fell English",serif}
+.alpha .gone{animation:gone 1.4s .7s forwards;color:#ffb4a3}
+@keyframes gone{to{opacity:.12;transform:translateY(12px) rotate(-8deg)}}
+.caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:15px}
+.caption em{font-style:italic;opacity:.9}
+.btn{font:600 15px "Source Serif 4",serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.btn:focus-visible,.nav button:focus-visible,.list button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.btn.solid{background:var(--seal);border-color:var(--seal);color:#fff}
+.hero .btn{border-color:rgba(255,255,255,.6)}
+.hero .btn.big{background:#fff;color:var(--wine);border-color:#fff;min-width:130px;min-height:52px;font-size:18px}
+.qbtns{display:flex;gap:12px;flex-wrap:wrap}
+.story p{margin:0 0 1em;max-width:68ch}
+.story .lead{font-size:20px;line-height:1.5}
+.verdict{font-weight:600;padding:12px 16px;border-radius:10px;margin:0 0 1.2em;max-width:68ch}
+.verdict.ok{background:light-dark(#e5f1e8,#16301f);color:light-dark(#1b5632,#a3e2b7)}
+.verdict.ko{background:light-dark(#fbe7e3,#3a1814);color:light-dark(#8a2a1a,#ffb4a3)}
+.hyp{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.hyp li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.hyp li b{display:block}
+.src{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:22px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:24px}
+.nav button{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Source Serif 4",serif;cursor:pointer}
+.nav button[aria-pressed=true]{color:var(--seal);border-color:var(--seal)}
+.nav .count2{margin-left:auto;color:var(--soft);font-size:14px}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.score b{font:400 30px/1 "IM Fell English",serif}
+.list{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.list button{width:100%;text-align:left;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px "Source Serif 4",serif;cursor:pointer;display:flex;gap:10px;justify-content:space-between}
+.list button.on{border-color:var(--seal)}
+.list small{color:var(--soft);white-space:nowrap}
+.list .ok{color:light-dark(#1b5632,#a3e2b7)}.list .ko{color:var(--seal)}
+form{display:grid;gap:12px;max-width:640px}
+label{display:grid;gap:4px;font-size:15px;font-weight:600}
+input,textarea,select{font:16px "Source Serif 4",serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>label{flex:1 1 180px}
+.note{font-size:14px;color:var(--soft)}
+.hero .note{color:inherit;opacity:.8}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px max(5vw,16px);border-bottom:1px solid var(--line)}
+.tabs button{flex:1 1 0;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--soft);font:600 16px "Source Serif 4",serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--seal)}
+.tabs button:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+[hidden]{display:none!important}
+input[type=search]{font-size:17px;padding:12px 14px;margin:4px 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:15px "Source Serif 4",serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--seal);border-color:var(--seal);color:#fff}
+.list .sub{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.morph{display:grid;place-items:center;min-height:clamp(96px,20vw,160px)}
+.morph .m{grid-area:1/1;font:400 min(84px,calc(min(88vw,900px) * 1.6 / var(--n,8)))/1.1 "IM Fell English",serif;text-align:center;transition:opacity 1s ease,transform 1s ease,filter 1s ease}
+.morph .b{opacity:0;transform:translateY(14px)}
+.morph.go .a{opacity:0;transform:translateY(-14px);filter:blur(6px)}
+.morph.go .b{opacity:1;transform:none;color:#fff}
+.rb{display:grid;gap:10px}
+.rb svg{display:block;width:100%;height:clamp(160px,34vw,250px)}
+.rb circle{fill:none;stroke-width:9;transition:stroke-dashoffset 1.8s ease}
+.rb .hz{transition:opacity 1.6s ease}
+.rb.full .hz{opacity:.92}.rb.full.go2 .hz{opacity:0}
+.rb .tag{font-size:15px;opacity:.9;min-height:1.6em}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+.tabs{top:env(safe-area-inset-top,0px)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+@media(max-width:600px){.shift{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.tl{height:210px}.tl-pt .lab{font-size:13px}.lab b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap mast"><b>Le Carnet d'anecdotes</b><span id="today"></span></div></header>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="anecdote" aria-selected="true">Anecdote</button>
+  <button role="tab" data-tab="liste" aria-selected="false">Liste</button>
+  <button role="tab" data-tab="ajouter" aria-selected="false">Ajouter</button>
+</nav>
+
+<div id="p-anecdote" role="tabpanel">
+<section class="hero band" aria-live="polite">
+  <div class="wrap">
+    <p class="meta" id="meta"></p>
+    <h1 id="title"></h1>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="caption" id="caption"></div>
+  </div>
+</section>
+<main class="band">
+  <div class="wrap">
+    <div class="nav" role="toolbar" aria-label="Navigation">
+      <button id="prev" aria-label="Anecdote précédente">←</button>
+      <button id="next" aria-label="Anecdote suivante">→</button>
+      <button id="rand">Au hasard</button>
+      <button id="fav" aria-pressed="false">☆ Favori</button>
+      <button id="copy">Copier</button>
+      <button id="qmode" aria-pressed="true">Vrai ou faux</button>
+      <span class="count2" id="count"></span>
+    </div>
+    <article class="story" id="story"></article>
+    <h2 style="margin-top:2em">Ton score</h2>
+    <div class="score"><b id="scoreN">0</b><span id="scoreT">Aucune réponse pour l'instant.</span><button class="btn" id="reset" style="margin-left:auto">Recommencer le quiz</button></div>
+  </div>
+</main>
+</div>
+
+<div id="p-liste" role="tabpanel" hidden>
+<section class="band"><div class="wrap">
+  <h2 style="margin-top:0">Toutes les anecdotes</h2>
+  <input type="search" id="q" placeholder="Chercher : Voltaire, lumière, Québec…" aria-label="Chercher une anecdote" autocomplete="off">
+  <div class="chips" id="chips" role="group" aria-label="Catégories"></div>
+  <p class="note" id="found"></p>
+  <ul class="list" id="list"></ul>
+</div></section>
+</div>
+
+<div id="p-ajouter" role="tabpanel" hidden>
+<section class="band"><div class="wrap">
+  <h2 style="margin-top:0">Ajouter une anecdote</h2>
+  <form id="add">
+    <label>Titre<input id="fTitle" required maxlength="120" placeholder="Pourquoi la tour Eiffel grandit-elle l'été ?"></label>
+    <div class="row">
+      <label>Catégorie
+        <select id="fCat"><option>Histoire</option><option>Littérature</option><option>Sciences</option><option>Animaux</option><option>Langue</option><option>Géographie</option><option>Canada</option><option>Insolite</option></select>
+      </label>
+      <label>Anagramme (facultatif)<input id="fAna" maxlength="40" placeholder="ex. CHIEN → NICHE"></label>
+    </div>
+    <div class="row">
+      <label>Énoncé Vrai ou faux (facultatif)<input id="fQ" maxlength="160" placeholder="La tour Eiffel rétrécit en été."></label>
+      <label style="flex:0 1 140px">Réponse<select id="fQv"><option value="1">Vrai</option><option value="0">Faux</option></select></label>
+    </div>
+    <label>Le récit<textarea id="fBody" required placeholder="Racontez l'anecdote. Sautez une ligne pour faire un nouveau paragraphe."></textarea></label>
+    <label>Source (facultatif)<input id="fSrc" maxlength="200"></label>
+    <div class="row"><button class="btn solid" type="submit">Ajouter au carnet</button></div>
+  </form>
+
+  <h2 style="margin-top:2em">Importer plusieurs anecdotes d'un coup</h2>
+  <p class="note">Une anecdote par ligne, les champs séparés par une barre « | » :<br>Titre | Récit | Énoncé vrai ou faux | V ou F | Catégorie<br>Seuls le titre et le récit sont obligatoires.</p>
+  <label>Lignes à importer<textarea id="bulk" style="min-height:180px" placeholder="Le miel ne se périme pas | Très sucré et pauvre en eau, il bloque les bactéries. | Le miel finit toujours par moisir. | F | Sciences"></textarea></label>
+  <div class="row"><button class="btn solid" id="bulkGo" type="button">Importer</button></div>
+  <p class="note" id="bulkMsg">Les anecdotes ajoutées et ton score restent dans ce navigateur.</p>
+  <h2 style="margin-top:2em">Transférer mes anecdotes</h2>
+  <p class="note">Pour retrouver tes propres anecdotes sur un autre appareil : copie-les ici, puis colle-les dans « Importer » de l'autre côté.</p>
+  <div class="row"><button class="btn" id="exportGo" type="button">Copier mes anecdotes</button></div>
+</div></section>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+<script>
+{
+const A=[
+{id:"voltaire",c:"Littérature",d:"Paris, 1718",t:"D'où vient le nom « Voltaire » ?",
+ q:["« Voltaire » est le vrai nom de famille de l'écrivain.",false],
+ an:{t:"ana",f:"AROVETLI",to:"VOLTAIRE",n:"AROVET L(e) I(eune), en capitales latines : le U devient V, le J devient I."},
+ l:"Voltaire n'est pas un nom de famille : c'est un pseudonyme. L'homme est né François-Marie Arouet, à Paris, en 1694.",
+ b:["En 1717, le jeune Arouet est enfermé à la Bastille pour des vers satiriques visant le Régent. Il y passe près d'onze mois. À sa sortie, en 1718, il signe désormais « Voltaire » ; le nom s'impose avec le succès de sa tragédie Œdipe, jouée la même année.","Pourquoi ce nom ? Voltaire ne l'a jamais vraiment expliqué, et les historiens en débattent encore."],
+ hyp:[["L'anagramme (la plus citée)","« Arouet l. j. », pour Arouet le jeune, écrit en capitales à la latine : AROVETLI. Ces huit lettres recomposées donnent exactement VOLTAIRE."],["Le village d'Airvault","Une petite ville du Poitou liée à la famille Arouet ; en inversant les syllabes d'Air-vault, on obtiendrait Vault-air."],["Le « petit volontaire »","Un surnom d'enfance donné au jeune François-Marie pour son caractère têtu et indocile."]],
+ x:"Voltaire est aussi un champion du faux nom : on lui attribue plus de 170 pseudonymes au fil de sa carrière, souvent pour publier sans être inquiété."},
+{id:"ciel",c:"Sciences",t:"Pourquoi le ciel est bleu",
+ q:["Le ciel est bleu parce qu'il reflète la couleur des océans.",false],
+ an:{t:"sky",a:["#3d7fd1","#b9dcff"],b:["#2a2758","#f2913d"],sun:"#fff6c8",sun2:"#ff9a4a",la:"Midi : le bleu est diffusé partout",lb:"Coucher : seul le rouge traverse"},
+ l:"Les molécules de l'air diffusent beaucoup plus la lumière bleue que la rouge. C'est la diffusion de Rayleigh, d'autant plus forte que la longueur d'onde est courte.",
+ b:"Au coucher du soleil, la lumière traverse une épaisseur d'air bien plus grande : le bleu est dispersé en chemin, et il ne reste que l'orange et le rouge."},
+{id:"cleopatre",c:"Histoire",d:"Antiquité",t:"Cléopâtre, plus proche de nous que des pyramides",
+ q:["Cléopâtre a vécu plus près de notre époque que de la construction de la grande pyramide.",true],
+ an:{t:"tl",p:[{y:-2560,d:"v. 2560 av. J.-C.",l:"Pyramide de Khéops"},{y:-30,d:"30 av. J.-C.",l:"Mort de Cléopâtre"},{y:1969,d:"1969",l:"Premier pas sur la Lune"}]},
+ l:"La grande pyramide de Khéops date d'environ 2560 av. J.-C. Cléopâtre meurt en 30 av. J.-C., soit plus de 2 500 ans plus tard.",
+ b:"Entre sa mort et le premier pas sur la Lune, en 1969, il s'écoule à peine 2 000 ans. Pour Cléopâtre, les pyramides étaient déjà des monuments très anciens."},
+{id:"pieuvre",c:"Animaux",t:"La pieuvre a trois cœurs et le sang bleu",
+ q:["La pieuvre a trois cœurs.",true],
+ an:{t:"icons",s:"heart",n:3,cap:"Deux pour les branchies, un pour le reste du corps"},
+ l:"Deux cœurs envoient le sang vers les branchies, le troisième vers le reste du corps.",
+ b:"Son sang est bleu parce qu'il transporte l'oxygène grâce à l'hémocyanine, une molécule à base de cuivre, au lieu de l'hémoglobine riche en fer qui rend notre sang rouge."},
+{id:"rabelais",c:"Littérature",d:"Lyon, 1532",t:"Le premier Pantagruel signé d'un nom brouillé",
+ q:["Rabelais a publié Pantagruel sous un faux nom.",true],
+ an:{t:"ana",f:"FRANCOISRABELAIS",to:"ALCOFRIBASNASIER",n:"Les seize lettres de François Rabelais recomposées en Alcofribas Nasier."},
+ l:"Quand Rabelais publie Pantagruel en 1532, il ne signe pas de son nom : l'auteur annoncé est « maître Alcofribas Nasier ».",
+ b:"C'est l'anagramme exacte de François Rabelais. Moine et médecin, il préférait rester discret pour un livre aussi farceur et irrévérencieux."},
+{id:"quebec",c:"Canada",d:"Nouvelle-France",t:"Ce que veut dire « Québec »",
+ q:["« Québec » vient d'un mot algonquien qui signifie « là où le fleuve se rétrécit ».",true],
+ l:"Le nom vient d'un mot algonquien qui signifie « là où le fleuve se rétrécit ».",
+ b:"À la hauteur de la ville de Québec, le Saint-Laurent se resserre nettement, d'où le choix du site par Champlain en 1608 : un point idéal pour contrôler le passage sur le fleuve."},
+{id:"napoleon",c:"Histoire",t:"Napoléon a rétréci… à la traduction",
+ q:["Napoléon était particulièrement petit pour son époque.",false],
+ an:{t:"bars",u:" cm",r:[{l:"« 5 pieds 2 pouces » en mesures françaises (sa vraie taille)",v:168},{l:"Les mêmes chiffres lus en mesures anglaises",v:157}]},
+ l:"Napoléon mesurait environ 1,68 m, dans la moyenne de son époque. Sa réputation de petit homme vient en partie d'une erreur de conversion.",
+ b:["À sa mort, on note sa taille : 5 pieds 2 pouces, en mesures françaises de l'époque. Or le pied français (32,5 cm) et le pouce français (2,7 cm) sont plus longs que leurs équivalents anglais (30,5 cm et 2,5 cm).","Lus comme des mesures anglaises, ces mêmes « 5 pieds 2 pouces » ne font plus qu'environ 1,57 m : Napoléon a perdu 11 cm dans la traduction. Les caricatures britanniques et son surnom affectueux de « petit caporal » ont fait le reste."]},
+{id:"venus",c:"Sciences",t:"Sur Vénus, un jour dure plus qu'une année",
+ q:["Sur Vénus, une journée dure plus longtemps qu'une année.",true],
+ an:{t:"bars",u:" jours",r:[{l:"Un jour sur Vénus (rotation)",v:243},{l:"Une année sur Vénus (tour du Soleil)",v:225}]},
+ l:"Vénus met environ 243 jours terrestres à tourner sur elle-même, mais seulement 225 jours à faire le tour du Soleil.",
+ b:"En plus, elle tourne dans le sens inverse de la plupart des planètes : là-bas, le Soleil se lève à l'ouest."},
+{id:"dali",c:"Littérature",d:"Paris, années 1930",t:"Avida Dollars, le surnom piquant de Dalí",
+ q:["C'est André Breton qui a surnommé Dalí « Avida Dollars ».",true],
+ an:{t:"ana",f:"SALVADORDALI",to:"AVIDADOLLARS",n:"Salvador Dali → Avida Dollars : « avide de dollars »."},
+ l:"André Breton, chef de file des surréalistes, finit par se brouiller avec Salvador Dalí, qu'il trouve trop attiré par l'argent et le succès.",
+ b:"Il lui invente alors un surnom en anagramme : Avida Dollars. Dalí, loin d'en être vexé, s'en amusait plutôt."},
+{id:"vikings-casques",c:"Histoire",t:"Les Vikings n'avaient pas de cornes",
+ q:["Les Vikings portaient des casques à cornes.",false],
+ l:"Aucun casque viking à cornes n'a jamais été retrouvé. L'image date du XIXe siècle, notamment des costumes créés pour l'opéra de Wagner L'Anneau du Nibelung en 1876.",
+ b:"Les guerriers portaient plutôt des casques simples, arrondis ou coniques."},
+{id:"vikings-canada",c:"Canada",d:"Terre-Neuve, 1021",t:"Des Vikings au Canada avant Colomb",
+ q:["Des Vikings ont mis le pied au Canada avant Christophe Colomb.",true],
+ an:{t:"tl",p:[{y:1021,d:"1021",l:"Des Vikings à Terre-Neuve"},{y:1492,d:"1492",l:"Colomb aux Amériques"}]},
+ l:"Le site de L'Anse aux Meadows, à Terre-Neuve, prouve que des Vikings se sont installés en Amérique du Nord.",
+ b:"En 2021, l'analyse des cernes du bois coupé sur place a permis de dater précisément leur présence : l'an 1021, soit 471 ans avant Christophe Colomb."},
+{id:"eiffel",c:"Sciences",d:"Paris",t:"La tour Eiffel grandit en été",
+ q:["La tour Eiffel rétrécit en été.",false],
+ an:{t:"count",to:15,pre:"+",suf:" cm",cap:"par forte chaleur, au sommet"},
+ l:"Sous l'effet de la chaleur, le fer se dilate : le sommet de la tour peut s'élever d'une quinzaine de centimètres par forte chaleur.",
+ b:"Le côté exposé au soleil se dilate aussi plus que l'autre, si bien que le sommet s'incline légèrement à l'opposé du soleil au fil de la journée."},
+{id:"herge",c:"Littérature",t:"Hergé, ce sont des initiales à l'envers",
+ q:["« Hergé » est le vrai nom de famille du créateur de Tintin.",false],
+ an:{t:"ana",f:"GR",to:"RG",n:"Georges Remi → G.R. → R.G., qui se prononce « Hergé »."},
+ l:"Le père de Tintin s'appelait Georges Remi. Il a inversé ses initiales, G.R., pour obtenir R.G.",
+ b:"Prononcées à la française, ces deux lettres donnent « Hergé »."},
+{id:"banane",c:"Sciences",t:"La banane est une baie, pas la fraise",
+ q:["La fraise est une baie au sens botanique.",false],
+ l:"En botanique, une baie est un fruit charnu issu d'une seule fleur, avec les graines à l'intérieur. La banane, la tomate et le kiwi en sont.",
+ b:"La fraise, elle, est un « faux fruit » : la partie rouge est le réceptacle de la fleur, et les vrais fruits sont les petits grains à sa surface."},
+{id:"basket",c:"Canada",d:"Springfield, 1891",t:"Le basket a été inventé par un Canadien",
+ q:["Le basket-ball a été inventé par un Canadien.",true],
+ l:"James Naismith, né près d'Almonte en Ontario, invente le basket-ball en 1891 alors qu'il enseigne l'éducation physique à Springfield, au Massachusetts.",
+ b:"Il cherchait un sport d'intérieur pour occuper ses étudiants l'hiver. Les premiers « paniers » étaient de vrais paniers à pêches : il fallait aller chercher le ballon à chaque point marqué."},
+{id:"muraille",c:"Géographie",t:"La Grande Muraille est invisible depuis la Lune",
+ q:["La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.",false],
+ l:"Depuis la Lune, c'est impossible : aucune construction humaine n'y est visible à l'œil nu.",
+ b:"Même depuis la Station spatiale internationale, à environ 400 km d'altitude, la muraille est très difficile à distinguer : longue mais étroite, elle a la couleur du sol qui l'entoure. Le premier astronaute chinois, Yang Liwei, a lui-même dit ne pas l'avoir vue."},
+{id:"lumiere-soleil",c:"Sciences",t:"Le Soleil que tu vois a 8 minutes de retard",
+ q:["La lumière du Soleil met environ 8 minutes à nous parvenir.",true],
+ an:{t:"count",to:500,suf:" s",cap:"soit environ 8 minutes et 20 secondes"},
+ l:"La lumière parcourt environ 150 millions de kilomètres pour arriver jusqu'à nous, ce qui lui prend environ 8 minutes et 20 secondes.",
+ b:"Si le Soleil s'éteignait d'un coup, on ne s'en rendrait compte que plus de 8 minutes plus tard."},
+{id:"sand",c:"Littérature",t:"George Sand était une femme",
+ q:["George Sand était un homme.",false],
+ l:"Derrière ce prénom masculin se cache Amantine Aurore Lucile Dupin, née en 1804.",
+ b:"Au XIXe siècle, un nom d'homme aidait à être pris au sérieux en littérature. Son pseudonyme vient en partie de Jules Sandeau, avec qui elle a cosigné ses premiers textes sous le nom de « J. Sand »."},
+{id:"wombat",c:"Animaux",d:"Australie",t:"Le wombat fait des crottes cubiques",
+ q:["Le wombat produit des crottes en forme de cube.",true],
+ an:{t:"icons",s:"cube",n:4,cap:"Le seul animal connu à faire des cubes"},
+ l:"C'est le seul animal connu à produire des excréments en forme de cube.",
+ b:"Les chercheurs ont montré que cela vient de l'élasticité variable de la paroi de son intestin. Les cubes ne roulent pas, ce qui l'aide à marquer son territoire sur les rochers."},
+{id:"marseillaise",c:"Histoire",d:"1792",t:"La Marseillaise est née à Strasbourg",
+ q:["La Marseillaise a été composée à Marseille.",false],
+ l:"Rouget de Lisle compose le chant en avril 1792 à Strasbourg, sous le titre Chant de guerre pour l'armée du Rhin.",
+ b:"Il doit son nom aux volontaires marseillais qui l'ont chanté en arrivant à Paris à l'été 1792."},
+{id:"erable",c:"Canada",d:"Québec, 2011-2012",t:"Le grand vol du sirop d'érable",
+ q:["Il existe une réserve stratégique de sirop d'érable au Québec.",true],
+ an:{t:"count",to:70,suf:" %",cap:"du sirop d'érable mondial vient du Québec (environ)"},
+ l:"Le Québec produit environ 70 % du sirop d'érable de la planète, et ses producteurs gèrent une réserve stratégique pour stabiliser les prix.",
+ b:"Entre 2011 et 2012, des voleurs y ont siphonné près de 3 000 tonnes de sirop, d'une valeur d'environ 18 millions de dollars : l'un des vols les plus importants de l'histoire du Canada."},
+{id:"liberte",c:"Histoire",d:"New York, 1886",t:"La statue de la Liberté était cuivrée",
+ q:["La statue de la Liberté a toujours été verte.",false],
+ an:{t:"shift",a:"#b87333",b:"#5fa592",la:"1886",ca:"Cuivre neuf, couleur d'une pièce de monnaie",lb:"Aujourd'hui",cb:"Patine verte d'oxydation"},
+ l:"Recouverte de cuivre, la statue inaugurée en 1886 avait la couleur d'une pièce de monnaie neuve.",
+ b:"En s'oxydant à l'air marin, le cuivre s'est couvert d'une patine verte en quelques décennies. Cette couche protège même le métal. Sa structure interne en fer a été conçue par Gustave Eiffel."},
+{id:"perec",c:"Littérature",d:"1969",t:"Un roman entier sans la lettre E",
+ q:["Georges Perec a écrit un roman entier sans jamais utiliser la lettre e.",true],
+ an:{t:"alpha",x:"E",cap:"La lettre la plus fréquente du français, bannie de tout un livre"},
+ l:"En 1969, Georges Perec publie La Disparition, un roman d'environ 300 pages où la lettre e n'apparaît jamais.",
+ b:"Ce type de contrainte s'appelle un lipogramme. Quelques années plus tard, il publie Les Revenentes, où le e est au contraire la seule voyelle."},
+{id:"oxford",c:"Histoire",t:"Oxford est plus vieille que l'empire aztèque",
+ q:["L'Université d'Oxford est plus ancienne que la capitale aztèque Tenochtitlan.",true],
+ an:{t:"tl",p:[{y:1096,d:"v. 1096",l:"On enseigne à Oxford"},{y:1325,d:"1325",l:"Fondation de Tenochtitlan"}]},
+ l:"On enseigne déjà à Oxford vers 1096. La ville de Tenochtitlan, cœur de l'empire aztèque, n'est fondée qu'en 1325.",
+ b:"L'université anglaise avait donc plus de deux siècles d'existence quand les Aztèques ont posé la première pierre de leur capitale."},
+{id:"poisson-rouge",c:"Animaux",t:"La mémoire du poisson rouge",
+ q:["Un poisson rouge a une mémoire de trois secondes.",false],
+ l:"Des expériences ont montré que les poissons rouges retiennent des informations pendant des mois.",
+ b:"On peut par exemple leur apprendre à réagir à un son ou à une couleur pour obtenir de la nourriture."},
+{id:"zanzibar",c:"Histoire",d:"27 août 1896",t:"La guerre la plus courte de l'histoire",
+ q:["La guerre la plus courte de l'histoire a duré moins d'une heure.",true],
+ an:{t:"count",to:38,suf:" min",cap:"de 38 à 45 minutes selon les sources"},
+ l:"La guerre anglo-zanzibarite a duré moins d'une heure : environ 38 à 45 minutes selon les sources.",
+ b:"Après la mort du sultan, un prétendant hostile aux Britanniques prend le pouvoir. La Royal Navy bombarde le palais, et il s'enfuit presque aussitôt."},
+{id:"mars",c:"Sciences",t:"Sur Mars, les couchers de soleil sont bleus",
+ q:["Sur Mars, les couchers de soleil sont bleutés.",true],
+ an:{t:"sky",a:["#c4865a","#ecc7a0"],b:["#2f2e40","#7fa6d4"],sun:"#fff1d6",sun2:"#dceaff",la:"Le jour : un ciel ocre",lb:"Le soir : un halo bleu"},
+ l:"Le ciel martien est plutôt ocre le jour, à cause de la fine poussière en suspension.",
+ b:"Au coucher du soleil, cette poussière renvoie surtout la lumière bleue autour du Soleil : les robots de la NASA ont photographié des crépuscules bleutés."},
+{id:"hawaienne",c:"Canada",d:"Chatham, 1962",t:"La pizza hawaïenne est née en Ontario",
+ q:["La pizza hawaïenne a été inventée à Hawaï.",false],
+ l:"Aucun rapport avec Hawaï : c'est Sam Panopoulos, restaurateur d'origine grecque installé à Chatham, en Ontario, qui a eu l'idée d'ajouter de l'ananas sur une pizza.",
+ b:"Le nom « hawaïenne » vient simplement de la marque de l'ananas en conserve qu'il utilisait."},
+{id:"coubertin",c:"Histoire",d:"Stockholm, 1912",t:"Le fondateur des JO a gagné une médaille d'or… en poésie",
+ q:["Il y a déjà eu des médailles olympiques de littérature.",true],
+ l:"De 1912 à 1948, les Jeux olympiques ont décerné des médailles d'art : architecture, littérature, musique, peinture et sculpture.",
+ b:"En 1912, l'or en littérature revient à une « Ode au sport » signée Georges Hohrod et M. Eschbach. Derrière ces deux noms se cachait Pierre de Coubertin lui-même."},
+{id:"requins",c:"Animaux",t:"Les requins sont plus vieux que les arbres",
+ q:["Les requins existaient déjà avant les premiers arbres.",true],
+ an:{t:"tl",p:[{y:-450,d:"−450 Ma",l:"Premiers requins"},{y:-385,d:"−385 Ma",l:"Premiers arbres"},{y:-230,d:"−230 Ma",l:"Premiers dinosaures"}]},
+ l:"Les premiers requins apparaissent il y a environ 450 millions d'années (Ma). Les premiers arbres, eux, poussent il y a environ 385 millions d'années.",
+ b:"Les requins ont donc nagé dans les océans pendant des dizaines de millions d'années avant la première forêt, et bien avant les dinosaures."},
+{id:"curie",c:"Sciences",t:"Marie Curie, deux Nobel dans deux sciences",
+ q:["Marie Curie a reçu des prix Nobel dans deux sciences différentes.",true],
+ l:"Prix Nobel de physique en 1903, puis de chimie en 1911 : Marie Curie reste la seule personne récompensée dans deux disciplines scientifiques différentes.",
+ b:"Ses carnets de laboratoire sont encore radioactifs : à la Bibliothèque nationale de France, on les consulte avec des équipements de protection."},
+{id:"australie",c:"Géographie",t:"L'Australie est plus large que la Lune",
+ q:["L'Australie est plus large que la Lune.",true],
+ an:{t:"bars",u:" km",r:[{l:"Australie, d'est en ouest",v:4000},{l:"Diamètre de la Lune",v:3474}]},
+ l:"D'est en ouest, l'Australie mesure environ 4 000 km. Le diamètre de la Lune, lui, est d'environ 3 474 km.",
+ b:"Bien sûr, la Lune est une sphère : sa surface reste bien plus grande que celle de l'Australie."},
+{id:"insuline",c:"Canada",d:"Toronto, 1921",t:"L'insuline a été découverte à Toronto",
+ q:["L'insuline a été découverte au Canada.",true],
+ l:"En 1921, Frederick Banting et Charles Best isolent l'insuline à l'Université de Toronto.",
+ b:"Le premier patient, un garçon de 14 ans, est traité en janvier 1922. Banting reçoit le prix Nobel dès 1923, avec John Macleod, et partage sa part avec Best."},
+{id:"einstein",c:"Sciences",d:"1921",t:"Einstein n'a pas eu le Nobel pour la relativité",
+ q:["Einstein a reçu le prix Nobel pour sa théorie de la relativité.",false],
+ l:"Le prix Nobel de physique 1921 récompense Einstein pour son explication de l'effet photoélectrique.",
+ b:"Ce travail de 1905 montre que la lumière se comporte aussi comme des grains d'énergie, les photons : une idée fondatrice de la physique quantique."},
+{id:"flamant",c:"Animaux",t:"Les flamants roses naissent gris",
+ q:["Les flamants roses naissent gris.",true],
+ an:{t:"shift",a:"#b9b4b0",b:"#f08aa0",la:"À la naissance",ca:"Un duvet gris ou blanc",lb:"Adulte",cb:"Rose, grâce à son alimentation"},
+ l:"Les poussins de flamant sont gris ou blancs.",
+ b:"Leur couleur rose vient des pigments, les caroténoïdes, contenus dans les algues et les petits crustacés qu'ils mangent. Privés de cette nourriture, ils pâlissent."},
+{id:"joconde",c:"Histoire",d:"Paris, 1911",t:"Le jour où la Joconde a disparu",
+ q:["La Joconde a déjà été volée au Louvre.",true],
+ l:"Le 21 août 1911, la Joconde disparaît du Louvre. Le voleur est Vincenzo Peruggia, un vitrier italien qui avait travaillé au musée.",
+ b:"Le tableau reste introuvable plus de deux ans, jusqu'en décembre 1913. Pendant l'enquête, le poète Guillaume Apollinaire est brièvement emprisonné et Pablo Picasso interrogé."},
+{id:"chimborazo",c:"Géographie",t:"Le sommet le plus éloigné du centre de la Terre",
+ q:["Le sommet de l'Everest est le point le plus éloigné du centre de la Terre.",false],
+ l:"La Terre est légèrement renflée à l'équateur. Le Chimborazo, en Équateur, profite de ce bourrelet.",
+ b:"Avec 6 263 m d'altitude, il est bien moins haut que l'Everest, mais son sommet est environ 2 km plus loin du centre de la Terre."},
+{id:"chauve-souris",c:"Animaux",t:"Les chauves-souris ne sont pas aveugles",
+ q:["Les chauves-souris sont aveugles.",false],
+ l:"Toutes les espèces de chauves-souris voient. Beaucoup utilisent en plus l'écholocation pour chasser dans le noir.",
+ b:"La plupart des roussettes, de grandes chauves-souris qui mangent des fruits, ont même une très bonne vue et n'utilisent pas l'écholocation."},
+{id:"laser",c:"Sciences",d:"1960",t:"LASER est un acronyme",
+ q:["Le mot « laser » est un acronyme.",true],
+ l:"LASER signifie Light Amplification by Stimulated Emission of Radiation : amplification de la lumière par émission stimulée de rayonnement.",
+ b:"Le premier laser a fonctionné en 1960, dans le laboratoire de Theodore Maiman, avec un cristal de rubis. À l'époque, on l'a surnommé « une solution à la recherche d'un problème »."},
+{id:"pyramides",c:"Histoire",d:"Égypte ancienne",t:"Les pyramides n'ont pas été bâties par des esclaves",
+ q:["Les pyramides de Gizeh ont été construites par des esclaves.",false],
+ l:"Les fouilles autour de Gizeh ont mis au jour les villages et les tombes des bâtisseurs des pyramides.",
+ b:"On y trouve des traces d'ouvriers nourris, soignés et enterrés avec honneur près des pharaons : des travailleurs organisés en équipes, pas des esclaves."},
+{id:"cote",c:"Canada",t:"Le Canada a la plus longue côte du monde",
+ q:["Le Canada possède le plus long littoral du monde.",true],
+ an:{t:"count",to:243000,suf:" km",cap:"de côtes, en comptant ses îles"},
+ l:"Avec environ 243 000 km de littoral en comptant ses îles, le Canada possède le plus long trait de côte de la planète.",
+ b:"À raison de 20 km de marche par jour, il faudrait plus de 33 ans pour en faire le tour à pied."},
+{id:"miel",c:"Sciences",t:"Le miel ne se périme presque jamais",
+ q:["Le miel peut se conserver des milliers d'années.",true],
+ l:"Très sucré, pauvre en eau et légèrement acide, le miel empêche les bactéries de se développer.",
+ b:"Des archéologues ont retrouvé des pots de miel dans des tombes égyptiennes vieilles de plusieurs milliers d'années, encore remarquablement bien conservés."},
+{id:"guillotine",c:"Histoire",d:"1977",t:"La guillotine et Star Wars, la même année",
+ q:["La France utilisait encore la guillotine l'année de sortie du premier Star Wars.",true],
+ an:{t:"tl",p:[{y:1977.4,d:"Mai 1977",l:"Sortie de Star Wars"},{y:1977.7,d:"Sept. 1977",l:"Dernière exécution"},{y:1981.7,d:"1981",l:"Abolition de la peine de mort"}]},
+ l:"Le premier film Star Wars sort en mai 1977. La dernière exécution par guillotine en France a lieu en septembre 1977, à Marseille.",
+ b:"La peine de mort est abolie en France en 1981."},
+{id:"koala",c:"Animaux",t:"Les koalas ont des empreintes digitales comme les nôtres",
+ q:["Les empreintes digitales des koalas ressemblent beaucoup aux nôtres.",true],
+ l:"Les empreintes des koalas ressemblent tellement à celles des humains qu'il est difficile de les distinguer, même au microscope.",
+ b:"C'est un cas de convergence : nos lignées se sont séparées il y a très longtemps, mais ce trait est apparu de façon indépendante chez les deux."},
+{id:"lumiere-tours",c:"Sciences",t:"La lumière fait 7,5 fois le tour de la Terre en une seconde",
+ q:["La lumière pourrait faire plus de sept fois le tour de la Terre en une seconde.",true],
+ an:{t:"count",to:7.5,dec:1,suf:" tours",cap:"de la Terre en une seconde"},
+ l:"La lumière voyage à près de 300 000 km/s dans le vide. Le tour de la Terre faisant environ 40 000 km, elle pourrait en faire 7,5 en une seule seconde.",
+ b:"Dans une fibre optique, elle va environ un tiers moins vite, à cause de l'indice de réfraction du verre, proche de 1,5."},
+{id:"canada-nom",c:"Canada",d:"1535",t:"« Canada » voulait dire « village »",
+ q:["Le mot « Canada » signifiait à l'origine « village ».",true],
+ l:"Le mot vient de kanata, qui signifie « village » dans la langue des Iroquoiens du Saint-Laurent.",
+ b:"En 1535, Jacques Cartier entend ce mot désigner le village de Stadaconé, à l'emplacement de l'actuelle ville de Québec, et l'applique à toute la région."},
+{id:"carotte",c:"Sciences",t:"Les premières carottes étaient violettes",
+ q:["Les premières carottes cultivées étaient orange.",false],
+ an:{t:"shift",a:"#6b2a6e",b:"#f08a24",la:"Les premières",ca:"Violettes ou jaunes, en Asie centrale",lb:"Plus tard",cb:"L'orange s'impose aux Pays-Bas"},
+ l:"Les premières carottes cultivées, en Asie centrale, étaient violettes ou jaunes.",
+ b:"La carotte orange s'est imposée plus tard, notamment grâce aux cultivateurs des Pays-Bas au XVIIe siècle."},
+{id:"fuseaux",c:"Géographie",t:"La France détient le record des fuseaux horaires",
+ q:["La Russie est le pays qui compte le plus de fuseaux horaires.",false],
+ an:{t:"count",to:12,suf:" fuseaux",cap:"pour la France, contre 11 pour la Russie"},
+ l:"Grâce à ses territoires d'outre-mer, de la Polynésie à La Réunion, la France s'étend sur 12 fuseaux horaires.",
+ b:"C'est plus que la Russie, qui en compte 11."},
+{id:"tardigrade",c:"Animaux",d:"2007",t:"Le tardigrade a survécu au vide spatial",
+ q:["Un animal a déjà survécu à une exposition directe au vide de l'espace.",true],
+ l:"En 2007, des tardigrades, minuscules animaux de moins d'un millimètre, ont été exposés au vide de l'espace lors de la mission FOTON-M3.",
+ b:"Une partie d'entre eux a survécu, et certains ont même pu se reproduire ensuite."},
+{id:"eiffel-demontage",c:"Histoire",d:"Paris, 1889",t:"La tour Eiffel devait être démontée",
+ q:["La tour Eiffel devait être démontée après quelques années.",true],
+ l:"Construite pour l'Exposition universelle de 1889, la tour n'avait au départ qu'une concession de vingt ans.",
+ b:"Gustave Eiffel l'a sauvée en la rendant utile à la science, notamment comme antenne de télégraphie sans fil pour l'armée."},
+{id:"maunakea",c:"Géographie",t:"La plus haute montagne du monde est à moitié sous l'eau",
+ q:["Mesuré depuis sa base, le Mauna Kea est plus haut que l'Everest.",true],
+ an:{t:"bars",u:" m",r:[{l:"Mauna Kea, de sa base au sommet",v:10200},{l:"Everest, au-dessus de la mer",v:8849}]},
+ l:"Le Mauna Kea, à Hawaï, culmine à 4 207 m au-dessus de la mer. Mais sa base se trouve au fond de l'océan Pacifique.",
+ b:"Mesuré de sa base à son sommet, il dépasse les 10 000 m, bien plus que les 8 849 m de l'Everest."},
+{id:"stendhal",c:"Littérature",t:"Stendhal a emprunté le nom d'une ville allemande",
+ q:["Le nom « Stendhal » vient d'une ville d'Allemagne.",true],
+ l:"L'auteur du Rouge et le Noir s'appelait Henri Beyle. Son pseudonyme le plus célèbre rappelle Stendal, une petite ville de Prusse.",
+ b:"Grand amateur de faux noms, il en a utilisé plus d'une centaine au cours de sa vie."},
+{id:"foudre",c:"Sciences",t:"La foudre frappe souvent deux fois au même endroit",
+ q:["La foudre ne frappe jamais deux fois au même endroit.",false],
+ l:"Les endroits élevés sont même frappés très régulièrement : l'Empire State Building reçoit la foudre environ 20 à 25 fois par an.",
+ b:"Un éclair peut chauffer l'air à environ 30 000 °C, soit environ cinq fois la température de la surface du Soleil."},
+{id:"ottawa",c:"Canada",d:"1857",t:"C'est une reine qui a choisi Ottawa",
+ q:["C'est la reine Victoria qui a choisi Ottawa comme capitale.",true],
+ l:"En 1857, la reine Victoria choisit Ottawa comme capitale de la Province du Canada, face à Montréal, Toronto, Kingston et Québec.",
+ b:"Une ville à la frontière entre le Haut et le Bas-Canada, anglophone et francophone, était aussi un compromis politique. Le nom de la ville vient des Odawas, un peuple anishinaabe."},
+{id:"autruche",c:"Animaux",t:"L'œil de l'autruche est plus gros que son cerveau",
+ q:["L'œil d'une autruche est plus gros que son cerveau.",true],
+ l:"Chaque œil d'autruche mesure environ 5 cm de diamètre : ce sont les plus gros yeux de tous les animaux terrestres.",
+ b:"Son cerveau, lui, est plus petit qu'un seul de ses yeux."},
+{id:"neptune",c:"Sciences",d:"1846",t:"Neptune a été découverte par le calcul",
+ q:["Neptune a été découverte grâce à des calculs mathématiques avant d'être observée.",true],
+ l:"En étudiant les irrégularités de l'orbite d'Uranus, le Français Urbain Le Verrier calcule la position d'une planète inconnue.",
+ b:"Le 23 septembre 1846, l'astronome Johann Galle pointe son télescope à l'endroit indiqué et trouve Neptune, à environ un degré de la position prévue."},
+{id:"sahara",c:"Géographie",t:"Le Sahara était vert",
+ q:["Le Sahara a déjà été couvert de végétation.",true],
+ an:{t:"shift",a:"#5f8f3e",b:"#e0b673",la:"Il y a 8 000 ans",ca:"Savanes, lacs et rivières",lb:"Aujourd'hui",cb:"Le plus grand désert chaud du monde"},
+ l:"Il y a environ 10 000 à 5 000 ans, le Sahara était couvert de savanes, de lacs et de rivières.",
+ b:"Des peintures rupestres y montrent des girafes, des hippopotames et des troupeaux. De légers changements de l'orbite terrestre ont ensuite asséché la région."},
+{id:"moliere",c:"Littérature",d:"Paris, 1673",t:"Molière n'est pas mort sur scène",
+ q:["Molière est mort sur scène.",false],
+ l:"Le 17 février 1673, Molière joue Le Malade imaginaire alors qu'il est très malade. Pris d'un malaise pendant la représentation, il va pourtant au bout de la pièce.",
+ b:"Il meurt quelques heures plus tard, chez lui, rue de Richelieu à Paris."},
+{id:"bacteries",c:"Sciences",d:"2016",t:"Autant de bactéries que de cellules",
+ q:["Notre corps contient dix fois plus de bactéries que de cellules humaines.",false],
+ an:{t:"bars",u:" 000 milliards",r:[{l:"Bactéries",v:38},{l:"Cellules humaines",v:30}]},
+ l:"Le chiffre de « dix fois plus » vient d'une estimation des années 1970.",
+ b:"Une étude de 2016 a recompté : environ 38 000 milliards de bactéries pour 30 000 milliards de cellules humaines, soit à peu près autant."},
+{id:"hockey",c:"Canada",d:"Montréal, 1875",t:"Le premier match de hockey organisé s'est joué à Montréal",
+ q:["Le premier match de hockey intérieur organisé s'est joué à Montréal.",true],
+ l:"Le 3 mars 1875, le premier match organisé de hockey sur glace intérieur se joue au Victoria Skating Rink de Montréal.",
+ b:"Pour éviter que la balle ne s'envole vers les spectateurs, on utilise un disque de bois plat : l'ancêtre de la rondelle actuelle."},
+{id:"vitre",c:"Sciences",t:"Le verre ne coule pas",
+ q:["Le verre est un liquide qui coule très lentement.",false],
+ l:"Certains vitraux anciens sont plus épais en bas, ce qui a fait naître l'idée que le verre coulerait au fil des siècles.",
+ b:"En réalité, les vitres de l'époque étaient d'épaisseur irrégulière et les vitriers posaient souvent le côté épais en bas. Selon les calculs, il faudrait bien plus que l'âge de l'Univers pour voir du verre couler à température ambiante."},
+{id:"cacahuete",c:"Sciences",t:"La cacahuète n'est pas une noix",
+ q:["La cacahuète est une noix.",false],
+ l:"C'est une légumineuse, comme les pois et les lentilles.",
+ b:"Particularité : après la floraison, la tige s'enfonce dans le sol et les gousses mûrissent sous terre."},
+{id:"saturne",c:"Sciences",t:"Saturne flotterait dans l'eau",
+ q:["Saturne est moins dense que l'eau.",true],
+ an:{t:"bars",u:" g/cm³",dec:2,r:[{l:"Eau",v:1},{l:"Saturne (densité moyenne)",v:0.69}]},
+ l:"Saturne est surtout faite d'hydrogène et d'hélium. Sa densité moyenne, environ 0,69 g/cm³, est plus faible que celle de l'eau.",
+ b:"Dans une baignoire assez grande, elle flotterait donc… en théorie."},
+{id:"croissant",c:"Histoire",t:"Le croissant vient d'Autriche",
+ q:["Le croissant est d'origine autrichienne.",true],
+ l:"Son ancêtre est le kipferl, une pâtisserie en forme de croissant déjà connue à Vienne.",
+ b:"Il arrive à Paris au XIXe siècle, notamment avec la boulangerie viennoise qu'August Zang ouvre vers 1838. La version feuilletée au beurre, elle, est bien française et date du début du XXe siècle."},
+{id:"pluton",c:"Sciences",d:"1930",t:"Pluton n'a pas fini un seul tour depuis sa découverte",
+ q:["Pluton a déjà fait plusieurs fois le tour du Soleil depuis sa découverte.",false],
+ an:{t:"count",to:248,suf:" ans",cap:"pour un seul tour du Soleil"},
+ l:"Découverte en 1930, Pluton met environ 248 ans à faire le tour du Soleil.",
+ b:"Elle ne bouclera sa première orbite complète depuis sa découverte qu'en 2178."},
+{id:"loutres",c:"Animaux",t:"Les loutres de mer se tiennent par la patte",
+ q:["Les loutres de mer peuvent dormir en se tenant par la patte.",true],
+ l:"Pour ne pas dériver pendant leur sommeil, les loutres de mer s'enroulent dans les algues ou se tiennent parfois par la patte.",
+ b:"Les groupes de loutres qui flottent ensemble s'appellent des radeaux."},
+{id:"diamant",c:"Sciences",t:"Diamant et mine de crayon, même matière",
+ q:["Le diamant et la mine de crayon sont faits du même élément.",true],
+ l:"Le diamant et le graphite des crayons sont tous deux faits de carbone pur.",
+ b:"Seule change la façon dont les atomes sont assemblés : un réseau très rigide en trois dimensions pour le diamant, des feuillets qui glissent les uns sur les autres pour le graphite."},
+{id:"lacs",c:"Canada",t:"Le pays des lacs",
+ q:["Le Canada compte plus de la moitié des lacs de la planète.",true],
+ an:{t:"count",to:60,suf:" %",cap:"des lacs du monde se trouvent au Canada (environ)"},
+ l:"Selon les inventaires mondiaux des lacs, environ 60 % des lacs de la planète se trouvent au Canada.",
+ b:"C'est l'héritage des glaciers de la dernière glaciation, qui ont creusé d'innombrables cuvettes en se retirant."},
+{id:"chat",c:"Animaux",t:"Les chats ne sentent pas le sucré",
+ q:["Les chats peuvent sentir le goût sucré.",false],
+ l:"Un des gènes nécessaires pour percevoir le goût sucré ne fonctionne pas chez les chats.",
+ b:"Carnivores stricts, ils n'en ont pas besoin : leur alimentation naturelle ne contient presque pas de sucre."},
+{id:"etoile-neutrons",c:"Sciences",t:"Une cuillère d'étoile à neutrons",
+ q:["Une cuillère à café de matière d'étoile à neutrons pèserait environ un milliard de tonnes.",true],
+ l:"Une étoile à neutrons concentre plus que la masse du Soleil dans une sphère d'une vingtaine de kilomètres de diamètre.",
+ b:"Sa matière est si dense qu'une cuillère à café pèserait de l'ordre du milliard de tonnes sur Terre."},
+{id:"bambou",c:"Sciences",t:"Le bambou, champion de la croissance",
+ q:["Certains bambous peuvent pousser de près de 90 cm en une journée.",true],
+ an:{t:"count",to:90,suf:" cm",cap:"en 24 heures, pour les espèces les plus rapides"},
+ l:"Certaines espèces de bambou grandissent jusqu'à près de 90 cm en une seule journée.",
+ b:"C'est l'une des croissances les plus rapides du monde végétal : près de 4 cm par heure."},
+{id:"telephone",c:"Canada",d:"Ontario, 1876",t:"Le premier appel interurbain s'est fait en Ontario",
+ q:["Le premier appel téléphonique à distance a eu lieu au Canada.",true],
+ l:"Le 10 août 1876, Alexander Graham Bell reçoit à Paris, en Ontario, un appel venu de Brantford, à une douzaine de kilomètres.",
+ b:"C'est considéré comme le premier appel téléphonique à distance. Bell a d'ailleurs conçu une bonne partie de son invention chez ses parents, à Brantford."},
+{id:"banane-radio",c:"Sciences",t:"La banane est (un tout petit peu) radioactive",
+ q:["La banane est légèrement radioactive.",true],
+ l:"La banane contient beaucoup de potassium, dont une infime partie est du potassium 40, naturellement radioactif.",
+ b:"C'est sans aucun danger, mais les physiciens parlent avec humour de « dose équivalente banane » pour expliquer les très faibles doses."},
+{id:"fortune",c:"Insolite",t:"Les biscuits chinois ne sont pas chinois",
+ q:["Les biscuits de fortune ont été inventés en Chine.",false],
+ l:"On les sert presque uniquement en Amérique du Nord. Ils sont apparus en Californie au début du XXe siècle, inspirés d'un biscuit japonais.",
+ b:"En Chine, ils sont restés pratiquement inconnus."},
+{id:"carroll",c:"Littérature",t:"L'auteur d'Alice était mathématicien",
+ q:["Lewis Carroll enseignait les mathématiques.",true],
+ l:"Lewis Carroll est le pseudonyme de Charles Lutwidge Dodgson, professeur de mathématiques à Oxford.",
+ b:"Il a trouvé son nom de plume en traduisant ses deux prénoms en latin (Carolus Ludovicus), puis en les inversant et en les remettant à l'anglaise."},
+{id:"cleo-grecque",c:"Histoire",t:"Cléopâtre n'était pas égyptienne",
+ q:["Cléopâtre était d'origine grecque.",true],
+ l:"Cléopâtre VII appartenait à la dynastie des Ptolémées, descendants d'un général macédonien d'Alexandre le Grand.",
+ b:"Selon Plutarque, elle fut la première de sa lignée à apprendre l'égyptien, après près de trois siècles de règne grec sur l'Égypte."},
+{id:"avocat",c:"Langue",t:"L'avocat (le fruit) n'a rien à voir avec les avocats",
+ q:["Le fruit « avocat » doit son nom aux avocats de justice.",false],
+ an:{t:"morph",a:"ahuacatl",b:"avocat",cap:"du nahuatl à l'espagnol aguacate, puis au français"},
+ l:"Le nom du fruit vient du nahuatl, la langue des Aztèques, où il se disait ahuacatl.",
+ b:"Les Espagnols en ont fait aguacate. En arrivant en français, le mot s'est rapproché d'un terme qui existait déjà et ressemblait à ce son : avocat."},
+{id:"denim",c:"Langue",t:"Le jean et le denim viennent de deux villes",
+ q:["Le mot « denim » vient de la ville de Nîmes.",true],
+ an:{t:"morph",a:"serge de Nîmes",b:"denim",cap:"et « jean » vient de Gênes, en Italie"},
+ l:"Le denim, c'est la « serge de Nîmes », une toile solide fabriquée dans le sud de la France.",
+ b:"Le mot « jean », lui, vient de Gênes (Genoa en anglais), port italien d'où partait une toile utilisée par les marins."},
+{id:"bougie",c:"Langue",t:"Une bougie porte le nom d'une ville",
+ q:["Le mot « bougie » vient du nom d'une ville d'Algérie.",true],
+ l:"Au Moyen Âge, la ville de Béjaïa, en Algérie, s'appelait Bougie en français.",
+ b:"Elle exportait vers l'Europe une cire de grande qualité, utilisée pour fabriquer des chandelles. Le nom de la ville est resté attaché à l'objet."},
+{id:"kangourou",c:"Langue",t:"« Kangourou » ne veut pas dire « je ne comprends pas »",
+ q:["Le mot « kangourou » signifiait « je ne comprends pas » dans une langue aborigène.",false],
+ l:"C'est une légende tenace. En 1770, l'équipage de James Cook note le mot gangurru, entendu chez les Guugu Yimithirr, un peuple du nord-est de l'Australie.",
+ b:"Le mot désignait tout simplement une espèce de kangourou gris."},
+{id:"courriel",c:"Langue",t:"« Courriel » est une invention québécoise",
+ q:["Le mot « courriel » a été inventé en France.",false],
+ an:{t:"morph",a:"courrier électronique",b:"courriel",cap:"un mot-valise proposé au Québec"},
+ l:"Le mot « courriel », contraction de « courrier électronique », a été proposé au Québec dans les années 1990 et recommandé par l'Office québécois de la langue française.",
+ b:"La France l'a officiellement adopté en 2003. Au Québec, on dit aussi « clavarder », pour « clavier » et « bavarder »."},
+{id:"ok",c:"Langue",t:"« OK » est né d'une blague",
+ q:["« OK » vient d'une blague de journalistes sur l'orthographe.",true],
+ an:{t:"morph",a:"oll korrect",b:"O.K.",cap:"Boston, 1839"},
+ l:"En 1839, la mode à Boston est aux abréviations fantaisistes de mots volontairement mal orthographiés.",
+ b:"Le Boston Morning Post écrit « o.k. » pour « oll korrect », une façon rigolote d'écrire « all correct ». La blague est devenue l'un des mots les plus utilisés au monde."},
+{id:"bistrot",c:"Langue",t:"« Bistrot » ne vient pas des cosaques",
+ q:["« Bistrot » vient du mot russe « bystro », qui veut dire « vite ».",false],
+ an:{t:"tl",p:[{y:1814,d:"1814",l:"Les cosaques à Paris"},{y:1884,d:"1884",l:"Premières traces du mot"}]},
+ l:"Selon la légende, les soldats russes occupant Paris en 1814 criaient « bystro ! » pour être servis plus vite.",
+ b:"Mais le mot « bistrot » n'apparaît dans les textes que vers 1884, soit 70 ans plus tard. Les linguistes cherchent plutôt son origine dans des mots régionaux français."},
+{id:"sacres",c:"Langue",t:"Les jurons québécois viennent de l'église",
+ q:["Les sacres québécois viennent du vocabulaire religieux.",true],
+ l:"Tabarnak, câlice, ostie, ciboire : ce sont, déformés, des noms d'objets de la messe (tabernacle, calice, hostie, ciboire).",
+ b:"Dans un Québec où l'Église catholique était très puissante, détourner les mots sacrés était la façon la plus forte de jurer. D'où le nom de « sacres »."},
+{id:"mot-clic",c:"Langue",t:"Au Québec, un hashtag est un mot-clic",
+ q:["Au Québec, le terme recommandé pour « hashtag » est « mot-clic ».",true],
+ l:"L'Office québécois de la langue française recommande « mot-clic », parce qu'on peut cliquer dessus.",
+ b:"En France, la commission de terminologie a choisi « mot-dièse », d'après le symbole #. Dans la vie de tous les jours, beaucoup continuent de dire hashtag des deux côtés de l'Atlantique."},
+{id:"circonflexe",c:"Langue",t:"L'accent circonflexe cache souvent un S disparu",
+ q:["L'accent circonflexe remplace souvent un S qui a disparu.",true],
+ an:{t:"morph",a:"forest",b:"forêt",cap:"hospital → hôpital, isle → île, beste → bête"},
+ l:"En ancien français, on écrivait forest, hospital, isle, beste. Le S a cessé de se prononcer, puis on a arrêté de l'écrire.",
+ b:"L'accent circonflexe garde la trace de ce S disparu. On le retrouve d'ailleurs dans des mots de la même famille : forestier, hospitalier, insulaire, bestial."},
+{id:"salaire",c:"Langue",t:"Le salaire a un goût de sel",
+ q:["Le mot « salaire » est lié au sel.",true],
+ l:"« Salaire » vient du latin salarium, lui-même dérivé de sal, le sel.",
+ b:"On ne sait pas exactement pourquoi : peut-être une somme versée aux soldats romains pour acheter du sel, précieux pour conserver les aliments. L'idée qu'ils étaient payés directement en sel, elle, n'est pas prouvée."},
+
+{id:"arc-cercle",c:"Sciences",t:"L'arc-en-ciel est en fait un cercle",
+ q:["Un arc-en-ciel complet forme un cercle.",true],
+ an:{t:"rainbow",full:true,la:"Vu du sol : un arc",lb:"Vu d'avion : un cercle entier"},
+ l:"Un arc-en-ciel se forme sur un cône de lumière autour du point opposé au Soleil. Le sol nous en cache toujours la partie basse.",
+ b:"Depuis un avion ou une montagne, on peut l'apercevoir en entier : un cercle complet, avec parfois l'ombre de l'avion au centre."},
+{id:"arc-double",c:"Sciences",t:"Dans un double arc-en-ciel, les couleurs s'inversent",
+ q:["Dans un double arc-en-ciel, les couleurs du deuxième arc sont inversées.",true],
+ an:{t:"rainbow",double:true,la:"Arc principal : rouge à l'extérieur",lb:"Arc secondaire : rouge à l'intérieur"},
+ l:"Le second arc vient d'une double réflexion de la lumière dans les gouttes d'eau. Ce trajet supplémentaire inverse l'ordre des couleurs.",
+ b:"Entre les deux arcs, le ciel paraît plus sombre : on appelle cette zone la bande d'Alexandre, d'après le philosophe grec qui l'a décrite."},
+{id:"andromede",c:"Sciences",t:"Regarder Andromède, c'est voir le passé",
+ q:["La lumière de la galaxie d'Andromède a voyagé environ 2,5 millions d'années.",true],
+ an:{t:"count",to:2.5,dec:1,suf:" millions",cap:"d'années de voyage pour sa lumière"},
+ l:"La galaxie d'Andromède est l'objet le plus lointain visible à l'œil nu, à environ 2,5 millions d'années-lumière.",
+ b:"La lumière qui touche ton œil est partie à une époque où nos ancêtres préhumains commençaient à peine à tailler des outils de pierre."},
+{id:"carottes-vue",c:"Sciences",t:"Les carottes ne font pas voir dans le noir",
+ q:["Manger beaucoup de carottes permet de voir dans le noir.",false],
+ l:"La vitamine A est utile à la vision, mais en manger plus que nécessaire n'améliore pas la vue nocturne.",
+ b:"Le mythe a été popularisé pendant la Seconde Guerre mondiale par la propagande britannique, qui attribuait les succès nocturnes de ses pilotes aux carottes pour cacher l'existence d'un secret militaire : le radar."},
+{id:"lune-horizon",c:"Sciences",t:"La Lune n'est pas plus grosse à l'horizon",
+ q:["La Lune est vraiment plus grosse quand elle est près de l'horizon.",false],
+ l:"C'est une illusion d'optique. Si on la photographie avec le même objectif, la Lune a la même taille à l'horizon et haut dans le ciel.",
+ b:"Elle est même très légèrement plus petite à l'horizon, car elle est alors un peu plus loin de nous. Notre cerveau, lui, la compare aux arbres et aux bâtiments et la grossit."},
+{id:"miroir",c:"Sciences",t:"Un miroir n'inverse pas la gauche et la droite",
+ q:["Un miroir inverse la gauche et la droite.",false],
+ l:"Lève la main droite devant un miroir : le reflet lève la main qui est du même côté que la tienne. Ce qui est inversé, c'est l'avant et l'arrière.",
+ b:"Si on a l'impression d'un échange gauche-droite, c'est parce qu'on s'imagine à la place du reflet, en faisant demi-tour."},
+{id:"ours-polaire",c:"Animaux",t:"L'ours polaire a la peau noire",
+ q:["La peau de l'ours polaire est noire.",true],
+ an:{t:"shift",a:"#f2efe7",b:"#1f1d1f",la:"Son pelage",ca:"Paraît blanc, mais ses poils sont translucides",lb:"Sa peau",cb:"Noire, pour mieux capter la chaleur"},
+ l:"Sous sa fourrure, l'ours polaire a la peau noire.",
+ b:"Ses poils ne sont pas blancs : ils sont translucides et creux. Ils diffusent la lumière dans tous les sens, comme la neige, ce qui les fait paraître blancs."},
+{id:"crevette-mante",c:"Animaux",t:"La crevette-mante et ses 12 couleurs",
+ q:["La crevette-mante possède bien plus de types de récepteurs de couleur que l'humain.",true],
+ an:{t:"bars",u:" types",r:[{l:"Crevette-mante",v:12},{l:"Humain",v:3}]},
+ l:"Nous avons trois types de cellules pour percevoir les couleurs. La crevette-mante en a au moins 12, et voit aussi l'ultraviolet et la lumière polarisée.",
+ b:"Paradoxe : une étude de 2014 a montré qu'elle distingue moins bien les nuances proches que nous. Elle reconnaîtrait les couleurs d'un coup, sans les comparer."},
+
+{id:"rideau",c:"Canada",d:"Ottawa",t:"Une patinoire de près de 8 km",
+ q:["La patinoire du canal Rideau, à Ottawa, mesure plus de 5 km.",true],
+ an:{t:"count",to:7.8,dec:1,suf:" km",cap:"de glace naturelle sur le canal Rideau"},
+ l:"Chaque hiver, le canal Rideau, à Ottawa, devient une patinoire de 7,8 km.",
+ b:"Elle a longtemps été reconnue par le Guinness comme la plus grande patinoire naturelle du monde. Certains l'empruntent même pour aller au travail en patins."},
+{id:"montmorency",c:"Canada",d:"Québec",t:"La chute Montmorency est plus haute que le Niagara",
+ q:["La chute Montmorency est plus haute que les chutes du Niagara.",true],
+ an:{t:"bars",u:" m",r:[{l:"Chute Montmorency",v:83},{l:"Chutes du Niagara (environ)",v:51}]},
+ l:"Près de Québec, la chute Montmorency tombe de 83 mètres.",
+ b:"C'est une trentaine de mètres de plus que les chutes du Niagara, qui sont beaucoup plus larges et puissantes, mais moins hautes."},
+{id:"quebec-remparts",c:"Canada",d:"Québec",t:"Québec, la ville fortifiée",
+ q:["Québec est la seule ville au nord du Mexique à avoir gardé ses fortifications.",true],
+ l:"Le Vieux-Québec a conservé une grande partie de ses remparts, longs d'environ 4,6 km.",
+ b:"C'est la seule ville fortifiée d'Amérique du Nord, au nord du Mexique, à les avoir gardés. Cela lui a valu d'être inscrite au patrimoine mondial de l'UNESCO en 1985."},
+{id:"canadarm",c:"Canada",d:"1981",t:"Le bras de la navette spatiale était canadien",
+ q:["Le bras robotisé des navettes spatiales américaines a été conçu au Canada.",true],
+ l:"Le Canadarm, le bras robotisé des navettes spatiales de la NASA, a été conçu et construit au Canada.",
+ b:"Il a volé pour la première fois en 1981. Son successeur, le Canadarm2, travaille toujours sur la Station spatiale internationale."},
+{id:"trivial",c:"Canada",d:"Montréal, 1979",t:"Trivial Pursuit est né à Montréal",
+ q:["Le jeu Trivial Pursuit a été inventé au Canada.",true],
+ l:"En décembre 1979, à Montréal, deux journalistes, Chris Haney et Scott Abbott, découvrent qu'il manque des pièces à leur Scrabble.",
+ b:"Ils décident d'inventer leur propre jeu. Trivial Pursuit est devenu l'un des jeux de société les plus vendus au monde."},
+{id:"beurre-arachide",c:"Canada",d:"Montréal, 1884",t:"Le beurre d'arachide a été breveté par un Montréalais",
+ q:["Le premier brevet pour une pâte d'arachide est canadien.",true],
+ l:"En 1884, le pharmacien montréalais Marcellus Gilmore Edson fait breveter une pâte d'arachides grillées et broyées.",
+ b:"C'est le premier brevet connu pour l'ancêtre du beurre d'arachide. D'autres, aux États-Unis, ont ensuite perfectionné la recette."},
+{id:"je-me-souviens",c:"Canada",t:"« Je me souviens » sur les plaques",
+ q:["« Je me souviens » est sur les plaques québécoises depuis la fondation de Québec.",false],
+ an:{t:"tl",p:[{y:1883,d:"1883",l:"Devise gravée au Parlement"},{y:1978,d:"1978",l:"Sur les plaques"}]},
+ l:"La devise « Je me souviens » a été imaginée par l'architecte Eugène-Étienne Taché et gravée sur la façade du Parlement de Québec en 1883.",
+ b:"Elle apparaît sur les plaques d'immatriculation en 1978, à la place de « La belle province »."},
+{id:"snag",c:"Canada",d:"Yukon, 1947",t:"Le jour le plus froid d'Amérique du Nord",
+ q:["Il a déjà fait −63 °C au Canada.",true],
+ an:{t:"count",to:-63,suf:" °C",cap:"à Snag, au Yukon, le 3 février 1947"},
+ l:"Le 3 février 1947, le thermomètre descend à −63 °C à Snag, au Yukon.",
+ b:"C'est la température la plus basse jamais mesurée en Amérique du Nord. Des témoins ont raconté que leurs crachats gelaient avant de toucher le sol et qu'on entendait des conversations à des kilomètres."},
+{id:"superman",c:"Canada",t:"Superman a un créateur canadien",
+ q:["L'un des créateurs de Superman est né à Toronto.",true],
+ l:"Le dessinateur Joe Shuster, cocréateur de Superman avec Jerry Siegel, est né à Toronto en 1914.",
+ b:"Enfant, il vendait le Toronto Star dans la rue. Le journal où travaille Clark Kent s'appelait d'ailleurs le Daily Star dans les premières histoires, avant de devenir le Daily Planet."},
+
+{id:"post-it",c:"Insolite",t:"Le Post-it est né d'une colle ratée",
+ q:["Le Post-it est né d'une colle qui collait mal.",true],
+ an:{t:"tl",p:[{y:1968,d:"1968",l:"Une colle trop faible"},{y:1974,d:"1974",l:"L'idée du marque-page"},{y:1980,d:"1980",l:"Lancement"}]},
+ l:"En 1968, le chimiste Spencer Silver cherche une colle très forte chez 3M. Il obtient l'inverse : une colle faible, qui se décolle sans laisser de trace.",
+ b:"Personne ne sait quoi en faire jusqu'à ce que son collègue Art Fry, agacé que ses marque-pages tombent de son livre de chants à la chorale, ait l'idée de l'utiliser. Le Post-it sort en 1980."},
+{id:"micro-ondes",c:"Insolite",d:"1945",t:"Le micro-ondes, inventé grâce à une barre de chocolat",
+ q:["Le four à micro-ondes a été inventé par hasard.",true],
+ l:"En 1945, l'ingénieur Percy Spencer travaille sur des radars. Il remarque que la barre de chocolat dans sa poche a fondu.",
+ b:"Il essaie ensuite avec des grains de maïs, qui éclatent en popcorn. Le premier four à micro-ondes, commercialisé peu après, mesurait près de 1,80 m."},
+{id:"velcro",c:"Insolite",d:"1941",t:"Le Velcro vient d'une balade avec un chien",
+ q:["Le Velcro a été inspiré par une plante.",true],
+ an:{t:"morph",a:"velours + crochet",b:"Velcro",cap:"un nom fabriqué avec deux mots français"},
+ l:"En 1941, l'ingénieur suisse George de Mestral rentre d'une promenade avec son chien, couvert de fleurs de bardane accrochées aux poils.",
+ b:"Au microscope, il découvre leurs minuscules crochets. Il met des années à reproduire le principe et le baptise Velcro : velours et crochet."},
+{id:"papier-bulle",c:"Insolite",d:"1957",t:"Le papier bulle devait être du papier peint",
+ q:["Le papier bulle a été inventé pour décorer les murs.",true],
+ l:"En 1957, deux ingénieurs américains, Alfred Fielding et Marc Chavannes, collent deux rideaux de douche en plastique en emprisonnant des bulles d'air.",
+ b:"Ils espèrent vendre un papier peint en relief. Échec. Le produit trouve sa vocation quelques années plus tard : protéger des ordinateurs pendant leur transport."},
+{id:"lego",c:"Insolite",d:"Danemark, 1934",t:"LEGO veut dire « joue bien »",
+ q:["Le nom LEGO vient du danois.",true],
+ an:{t:"morph",a:"leg godt",b:"LEGO",cap:"« joue bien », en danois"},
+ l:"En 1934, le menuisier danois Ole Kirk Christiansen baptise son entreprise de jouets en bois LEGO, de leg godt : « joue bien ».",
+ b:"Les célèbres briques en plastique à tenons n'arrivent qu'après la guerre, et la version qui s'emboîte comme aujourd'hui est brevetée en 1958."},
+{id:"penicilline",c:"Sciences",d:"Londres, 1928",t:"La pénicilline, découverte grâce à un oubli",
+ q:["La pénicilline a été découverte par accident.",true],
+ l:"En 1928, Alexander Fleming revient de vacances et trouve une de ses cultures de bactéries envahie par une moisissure.",
+ b:"Autour de la moisissure, les bactéries ont disparu. Il en tire la pénicilline, le premier antibiotique, qui sauvera des millions de vies."},
+
+{id:"hippo",c:"Animaux",t:"L'hippopotame ne sait pas nager",
+ q:["L'hippopotame est un excellent nageur.",false],
+ l:"Trop lourd pour flotter, l'hippopotame ne nage pas : il marche ou galope au fond de l'eau, par petits bonds.",
+ b:"Il peut retenir sa respiration environ cinq minutes, et remonte même à la surface pour respirer en dormant, sans se réveiller."},
+{id:"abeilles",c:"Animaux",t:"Les abeilles dansent pour indiquer le chemin",
+ q:["Les abeilles communiquent en dansant.",true],
+ l:"Une abeille qui a trouvé des fleurs revient à la ruche et fait une « danse frétillante » en forme de 8.",
+ b:"L'angle de la danse indique la direction par rapport au Soleil, et sa durée la distance. Le chercheur Karl von Frisch a reçu le prix Nobel en 1973 pour l'avoir découvert."},
+{id:"chouette",c:"Animaux",t:"La chouette tourne la tête à 270°",
+ q:["Une chouette peut tourner la tête à 270°.",true],
+ an:{t:"count",to:270,suf:"°",cap:"de rotation de la tête"},
+ l:"Les yeux des chouettes sont fixes dans leur crâne : elles ne peuvent pas les bouger.",
+ b:"Pour compenser, elles tournent la tête jusqu'à environ 270°. Des adaptations de leurs vaisseaux sanguins évitent de couper la circulation vers le cerveau."},
+{id:"corbeaux",c:"Animaux",t:"Les corneilles n'oublient pas un visage",
+ q:["Les corneilles peuvent reconnaître un visage humain.",true],
+ l:"Des chercheurs de l'Université de Washington ont capturé des corneilles en portant un masque particulier.",
+ b:"Des années plus tard, les corneilles du campus criaient encore en voyant ce masque, même celles qui n'avaient jamais été capturées : elles avaient appris des autres."},
+{id:"elephant",c:"Animaux",t:"L'éléphant ne peut pas sauter",
+ q:["Un éléphant ne peut pas sauter.",true],
+ l:"Les éléphants sont trop lourds et leurs pattes ne sont pas faites pour la détente : ils ont toujours au moins un pied au sol.",
+ b:"Ils peuvent pourtant marcher très vite, jusqu'à environ 25 km/h."},
+{id:"escargot",c:"Animaux",t:"L'escargot a des milliers de dents",
+ q:["L'escargot n'a pas de dents.",false],
+ l:"L'escargot possède une sorte de langue râpeuse, la radula, couverte de milliers de dents minuscules.",
+ b:"Il s'en sert pour râper les feuilles comme une lime. Ces dents s'usent et sont remplacées en permanence."},
+{id:"crevette-coeur",c:"Animaux",t:"Le cœur de la crevette est dans sa tête",
+ q:["Le cœur de la crevette est situé dans sa tête.",true],
+ an:{t:"icons",s:"heart",n:1,cap:"logé dans le céphalothorax, la partie tête-thorax"},
+ l:"Chez la crevette, la tête et le thorax forment une seule partie, le céphalothorax.",
+ b:"C'est là que se trouvent son cœur, son estomac et la plupart de ses organes."},
+{id:"etoile-mer",c:"Animaux",t:"L'étoile de mer n'a ni cerveau ni sang",
+ q:["L'étoile de mer a un cerveau.",false],
+ l:"L'étoile de mer n'a ni cerveau, ni sang. Un réseau de nerfs court dans ses bras.",
+ b:"À la place du sang, de l'eau de mer filtrée circule dans son corps. Et si elle perd un bras, il repousse."},
+{id:"axolotl",c:"Animaux",t:"L'axolotl fait repousser ses membres",
+ q:["L'axolotl peut faire repousser une patte perdue.",true],
+ l:"Cette salamandre mexicaine peut régénérer une patte entière, mais aussi une partie de son cœur, de sa moelle épinière et même de son cerveau.",
+ b:"Elle garde toute sa vie son allure de larve, avec ses branchies en plumeau. Les chercheurs l'étudient pour comprendre la régénération."},
+{id:"papillon",c:"Animaux",t:"Les papillons goûtent avec leurs pattes",
+ q:["Les papillons goûtent avec leurs pattes.",true],
+ l:"Les papillons ont des récepteurs du goût au bout des pattes.",
+ b:"En se posant sur une feuille, une femelle peut ainsi « goûter » la plante pour vérifier qu'elle conviendra à ses chenilles avant d'y pondre."},
+
+{id:"gregorien",c:"Histoire",d:"1582",t:"Le jour où on a sauté dix jours",
+ q:["En 1582, le lendemain du 4 octobre a été le 15 octobre.",true],
+ an:{t:"morph",a:"jeudi 4 octobre",b:"vendredi 15 octobre",cap:"le lendemain, en 1582"},
+ l:"Le vieux calendrier avait pris du retard sur les saisons. En 1582, le pape Grégoire XIII impose un nouveau calendrier et supprime dix jours d'un coup.",
+ b:"En Italie et en Espagne, le jeudi 4 octobre est suivi du vendredi 15 octobre. La France fait le saut en décembre de la même année, en passant du 9 au 20 décembre."},
+{id:"pise",c:"Histoire",d:"Pise, XIIe siècle",t:"La tour de Pise penchait déjà pendant sa construction",
+ q:["La tour de Pise s'est mise à pencher pendant sa construction.",true],
+ l:"La construction commence en 1173. Dès le troisième étage, le sol trop mou s'affaisse et la tour se met à pencher.",
+ b:"Les travaux s'étalent sur environ deux siècles. Les architectes ont même incliné les étages supérieurs pour compenser, ce qui la rend légèrement courbée."},
+{id:"brioche",c:"Histoire",t:"Marie-Antoinette n'a pas dit « qu'ils mangent de la brioche »",
+ q:["Marie-Antoinette a dit : « S'ils n'ont pas de pain, qu'ils mangent de la brioche ».",false],
+ an:{t:"tl",p:[{y:1755,d:"1755",l:"Naissance de Marie-Antoinette"},{y:1765,d:"v. 1765",l:"Rousseau écrit la phrase"},{y:1770,d:"1770",l:"Elle arrive en France"}]},
+ l:"Rien ne prouve qu'elle ait prononcé cette phrase. Jean-Jacques Rousseau la rapporte dans ses Confessions, en l'attribuant à « une grande princesse ».",
+ b:"Il l'écrit vers 1765. Marie-Antoinette n'a alors qu'une dizaine d'années et vit encore à Vienne."},
+{id:"big-ben",c:"Histoire",d:"Londres",t:"Big Ben n'est pas la tour",
+ q:["Big Ben est le nom de la tour de l'horloge de Londres.",false],
+ l:"Big Ben est le surnom de la grosse cloche, de plus de 13 tonnes, à l'intérieur de la tour.",
+ b:"La tour s'appelait simplement la tour de l'Horloge. En 2012, elle a été rebaptisée Elizabeth Tower, en l'honneur des 60 ans de règne d'Élisabeth II."},
+{id:"einstein-israel",c:"Histoire",d:"1952",t:"Einstein a refusé de devenir président",
+ q:["On a proposé à Einstein de devenir président d'un pays.",true],
+ l:"En 1952, Israël propose à Albert Einstein de devenir son président, un poste surtout honorifique.",
+ b:"Il refuse poliment, expliquant qu'il n'a ni l'aptitude ni l'expérience pour bien s'occuper des gens."},
+{id:"wright",c:"Histoire",d:"17 décembre 1903",t:"Le premier vol était plus court qu'un Boeing 747",
+ q:["Le premier vol des frères Wright était plus court que les ailes d'un Boeing 747.",true],
+ an:{t:"bars",u:" m",dec:1,r:[{l:"Envergure d'un Boeing 747",v:59.6},{l:"Premier vol des frères Wright",v:36.5}]},
+ l:"Le 17 décembre 1903, Orville Wright vole pendant 12 secondes et parcourt environ 36 mètres.",
+ b:"C'est moins que l'envergure d'un Boeing 747, qui dépasse 59 mètres. 66 ans plus tard, en 1969, le premier 747 prenait son envol."}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt=(v,dec=0)=>Number(v).toLocaleString("fr-CA",{minimumFractionDigits:dec,maximumFractionDigits:dec}).replace("-","−");
+
+let mine=store.get("anec-mine",[]).map(m=>{
+  const o={id:m.id,mine:true,c:m.c||m.cat||"Insolite",t:m.t||m.title||"",l:m.l??m.lead??"",b:m.b||m.body||[],src:m.src||"",d:m.d||m.date||"",q:m.q};
+  const ana=m.an||(m.ana?{t:"ana",f:m.ana[0],to:m.ana[1]}:null);if(ana)o.an=ana;return o});
+let favs=new Set(store.get("anec-favs",[]));
+let ans=store.get("anec-ans",{});
+let qMode=store.get("anec-qmode",true);
+const all=()=>A.concat(mine);
+let idx=Math.max(0,Math.min(store.get("anec-idx",0),all().length-1));
+let T=[],raf=0;
+
+$("today").textContent=new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});
+
+function later(f,ms){T.push(setTimeout(f,ms))}
+function stop(){T.forEach(clearTimeout);T=[];cancelAnimationFrame(raf)}
+
+const SHAPES={
+ heart:`<svg viewBox="0 0 100 92"><path d="M50 88C20 66 4 48 4 28 4 14 15 4 28 4c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 20-16 38-46 60Z" fill="#ff8a7a"/><path d="M22 24c4-7 10-9 17-8" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
+ cube:`<svg viewBox="0 0 100 100"><path d="M50 8 90 28 50 48 10 28Z" fill="#c9a27a"/><path d="M10 28 50 48V94L10 74Z" fill="#7d5a3f"/><path d="M90 28 50 48V94L90 74Z" fill="#a37b58"/></svg>`
+};
+
+function mapLetters(a,b){const used=new Array(b.length).fill(false);return [...a].map(ch=>{const j=[...b].findIndex((c,k)=>c===ch&&!used[k]);if(j<0)return -1;used[j]=true;return j})}
+
+const ANIM={
+ ana(s,an){
+  s.classList.add("press");const from=an.f,to=an.to,n=from.length,w=100/n,map=mapLetters(from,to);
+  s.style.setProperty("--n",n);
+  s.innerHTML=[...from].map((c,i)=>`<span class="l" style="width:${w}%;left:${i*w}%">${esc(c)}</span>`).join("");
+  const ls=[...s.children];
+  later(()=>{ls.forEach((el,i)=>{if(map[i]>=0){el.style.left=(map[i]*w)+"%";if(map[i]!==i)el.classList.add("sw")}});
+   later(()=>ls.forEach(el=>el.classList.remove("sw")),1300)},700);
+ },
+ tl(s,an){
+  const ys=an.p.map(p=>p.y),mn=Math.min(...ys),mx=Math.max(...ys);
+  const pos=y=>6+(y-mn)/((mx-mn)||1)*88;
+  s.innerHTML=`<div class="tl"><div class="tl-line"></div>${an.p.map((p,i)=>{const x=pos(p.y);const al=x<22?" l":x>78?" r":"";
+   return `<div class="tl-pt ${i%2?"dn":"up"}${al}" style="left:${x}%;transition-delay:${0.5+i*0.7}s"><i></i><div class="lab"><b>${esc(p.d)}</b>${esc(p.l)}</div></div>`}).join("")}</div>`;
+  later(()=>s.firstChild.classList.add("go"),60);
+ },
+ bars(s,an){
+  const mx=Math.max(...an.r.map(r=>r.v));
+  s.innerHTML=`<div class="bars">${an.r.map(r=>`<div class="bar-row"><div class="bar-top"><span>${esc(r.l)}</span><b>${esc(fmt(r.v,an.dec||0)+(an.u||""))}</b></div><div class="track"><div class="fill" data-w="${r.v/mx*100}"></div></div></div>`).join("")}</div>`;
+  later(()=>s.querySelectorAll(".fill").forEach((f,i)=>{f.style.transitionDelay=(i*0.35)+"s";f.style.width=f.dataset.w+"%"}),80);
+ },
+ count(s,an){
+  s.innerHTML=`<div class="count"><span></span></div>${an.cap?`<p class="cap">${esc(an.cap)}</p>`:""}`;
+  const sp=s.querySelector("span"),txt=v=>(an.pre||"")+fmt(v,an.dec||0)+(an.suf||"");
+  if(RM){sp.textContent=txt(an.to);return}
+  const dur=1700;let t0=0;
+  const step=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/dur);const e=1-(1-k)**3;sp.textContent=txt(an.to*e);if(k<1)raf=requestAnimationFrame(step)};
+  sp.textContent=txt(0);later(()=>{raf=requestAnimationFrame(step)},300);
+ },
+ icons(s,an){
+  const cls=an.s==="heart"?"beat":"drop";
+  s.innerHTML=`<div class="icons">${Array.from({length:an.n},(_,i)=>`<span class="${cls}" style="display:block;height:100%;animation-delay:${i*0.28}s">${SHAPES[an.s]||""}</span>`).join("")}</div>${an.cap?`<p class="cap">${esc(an.cap)}</p>`:""}`;
+ },
+ shift(s,an){
+  s.innerHTML=`<div class="shift"><div class="swatch" style="background-color:${an.a}"></div><div class="lab"><b>${esc(an.la)}</b><span>${esc(an.ca)}</span></div></div>`;
+  const sw=s.querySelector(".swatch"),b=s.querySelector(".lab b"),c=s.querySelector(".lab span");
+  later(()=>{sw.style.backgroundColor=an.b},800);
+  later(()=>{b.textContent=an.lb;c.textContent=an.cb},2000);
+ },
+ sky(s,an){
+  s.innerHTML=`<div class="sky"><div class="a" style="background:linear-gradient(${an.a[0]},${an.a[1]})"></div><div class="b" style="background:linear-gradient(${an.b[0]},${an.b[1]})"></div><div class="sun" style="background-color:${an.sun}"></div><div class="ground"></div><span class="tag">${esc(an.la)}</span></div>`;
+  const sky=s.firstChild;
+  later(()=>{sky.classList.add("go");sky.querySelector(".sun").style.backgroundColor=an.sun2},900);
+  later(()=>{sky.querySelector(".tag").textContent=an.lb},2400);
+ },
+ alpha(s,an){
+  s.innerHTML=`<div class="alpha">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(c=>`<span class="${c===an.x?"gone":""}">${c}</span>`).join("")}</div>${an.cap?`<p class="cap">${esc(an.cap)}</p>`:""}`;
+ }
+};
+
+const RB=["#e8453c","#f39c33","#f5d33f","#58b85c","#3d8fd8","#7a55c9"];
+ANIM.morph=(s,an)=>{
+  const n=t=>Math.max(t.length,5);
+  s.innerHTML=`<div class="morph"><span class="m a" style="--n:${n(an.a)}">${esc(an.a)}</span><span class="m b" style="--n:${n(an.b)}">${esc(an.b)}</span></div>${an.cap?`<p class="cap">${esc(an.cap)}</p>`:""}`;
+  later(()=>s.firstChild.classList.add("go"),1200);
+};
+ANIM.rainbow=(s,an)=>{
+  const cx=150,cy=an.full?150:158,arcs=[];
+  const ring=(r,col,i,delay)=>{const C=(2*Math.PI*r).toFixed(1);arcs.push(`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(180 ${cx} ${cy})" style="transition-delay:${delay}s"/>`)};
+  if(an.double){RB.forEach((c,i)=>ring(100-i*8,c,i,0));[...RB].reverse().forEach((c,i)=>ring(148-i*7,c,i,.9))}
+  else RB.forEach((c,i)=>ring(140-i*9,c,i,0));
+  const vb=an.full?"0 0 300 300":"0 0 300 160";
+  const hz=an.full?`<rect class="hz" x="0" y="${cy}" width="300" height="${300-cy}" style="fill:var(--wine)"/>`:"";
+  s.innerHTML=`<div class="rb ${an.full?"full":""}"><span class="tag">${esc(an.la)}</span><svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${arcs.join("")}${hz}</svg></div>`;
+  const rb=s.firstChild;
+  later(()=>rb.querySelectorAll("circle").forEach(c=>c.style.strokeDashoffset="0"),80);
+  later(()=>{if(an.full)rb.classList.add("go2");rb.querySelector(".tag").textContent=an.lb},2600);
+};
+
+function drawStage(a){
+  stop();const s=$("stage");s.className="stage";s.removeAttribute("style");s.innerHTML="";
+  const an=a.an;if(!an||!ANIM[an.t]){s.hidden=true;return}
+  s.hidden=false;ANIM[an.t](s,an);
+}
+
+function paras(a){return [].concat(a.b||[]).filter(Boolean)}
+
+function render(){
+  const list=all(),a=list[idx];
+  store.set("anec-idx",idx);
+  const pending=qMode&&a.q&&!(a.id in ans);
+  const meta=$("meta"),title=$("title"),cap=$("caption"),story=$("story");
+  if(pending){
+    stop();$("stage").hidden=true;$("stage").innerHTML="";
+    meta.textContent="Vrai ou faux ? · "+a.c;
+    title.textContent="« "+a.q[0]+" »";
+    cap.innerHTML=`<div class="qbtns"><button class="btn big" data-v="1">Vrai</button><button class="btn big" data-v="0">Faux</button></div><span class="note">Réponds pour découvrir l'anecdote.</span>`;
+    cap.querySelectorAll("button[data-v]").forEach(b=>b.onclick=()=>{ans[a.id]=b.dataset.v==="1";store.set("anec-ans",ans);render()});
+    story.innerHTML=`<p class="note">L'anecdote complète apparaîtra ici après ta réponse.</p>`;
+  }else{
+    meta.textContent=[a.c,a.d].filter(Boolean).join(" · ");
+    title.textContent=a.t;
+    drawStage(a);
+    cap.innerHTML=a.an&&ANIM[a.an.t]?`${a.an.t==="ana"&&a.an.n?`<em>${esc(a.an.n)}</em>`:"<span></span>"}<button class="btn" id="replay">Rejouer l'animation</button>`:"";
+    const r=$("replay");if(r)r.onclick=()=>drawStage(a);
+    let h="";
+    if(a.q&&(a.id in ans)){const ok=ans[a.id]===a.q[1];
+      h+=`<p class="verdict ${ok?"ok":"ko"}">${ok?"Bonne réponse !":"Raté !"} « ${esc(a.q[0])} » : c'est ${a.q[1]?"vrai":"faux"}.</p>`}
+    if(a.l)h+=`<p class="lead">${esc(a.l)}</p>`;
+    paras(a).forEach(t=>h+=`<p>${esc(t)}</p>`);
+    if(a.hyp&&a.hyp.length)h+=`<h2>Les hypothèses</h2><ul class="hyp">${a.hyp.map(([t,d])=>`<li><b>${esc(t)}</b>${esc(d)}</li>`).join("")}</ul>`;
+    if(a.x)h+=`<h2>Le petit plus</h2><p>${esc(a.x)}</p>`;
+    if(a.src)h+=`<p class="src">${esc(a.src)}</p>`;
+    if(a.mine)h+=`<p><button class="btn" id="del">Supprimer cette anecdote</button></p>`;
+    story.innerHTML=h;
+    const d=$("del");if(d)d.onclick=()=>{mine=mine.filter(m=>m.id!==a.id);store.set("anec-mine",mine);idx=0;render();toast("Anecdote supprimée")};
+  }
+  const f=favs.has(a.id);
+  $("fav").setAttribute("aria-pressed",f);$("fav").textContent=(f?"★":"☆")+" Favori";
+  $("qmode").setAttribute("aria-pressed",qMode);$("qmode").textContent="Vrai ou faux : "+(qMode?"activé":"désactivé");
+  $("count").textContent=`${idx+1} / ${list.length}`;
+  const answered=list.filter(x=>x.q&&(x.id in ans)),good=answered.filter(x=>ans[x.id]===x.q[1]).length,withQ=list.filter(x=>x.q).length;
+  $("scoreN").textContent=answered.length?`${good}/${answered.length}`:"0";
+  $("scoreT").textContent=answered.length?`bonnes réponses · ${withQ-answered.length} question${withQ-answered.length>1?"s":""} restante${withQ-answered.length>1?"s":""}`:`Aucune réponse pour l'instant · ${withQ} questions à découvrir`;
+  renderList();
+}
+
+let query="",catF="";
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderList(){
+  const list=all(),cats=[...new Set(list.map(x=>x.c))].sort((a,b)=>a.localeCompare(b,"fr"));
+  $("chips").innerHTML=["",...cats].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===catF}">${c?esc(c):"Toutes"}</button>`).join("");
+  const words=norm(query).split(/\s+/).filter(Boolean);
+  const rows=list.map((x,i)=>({x,i})).filter(({x})=>{
+    if(catF&&x.c!==catF)return false;
+    if(!words.length)return true;
+    const hay=norm([x.t,x.l,...paras(x),x.c,x.d,x.q&&x.q[0]].join(" "));
+    return words.every(w=>hay.includes(w))});
+  $("found").textContent=rows.length===list.length?`${list.length} anecdotes`:`${rows.length} résultat${rows.length>1?"s":""} sur ${list.length}`;
+  $("list").innerHTML=rows.length?rows.map(({x,i})=>{
+    const hidden=qMode&&x.q&&!(x.id in ans);
+    const mark=x.q&&(x.id in ans)?(ans[x.id]===x.q[1]?`<span class="ok">✓ </span>`:`<span class="ko">✗ </span>`):"";
+    return `<li><button data-i="${i}" class="${i===idx?"on":""}"><span>${mark}${favs.has(x.id)?"★ ":""}${hidden?"À découvrir…":esc(x.t)}<span class="sub">${esc(x.c)}${x.d?" · "+esc(x.d):""}</span></span></button></li>`}).join("")
+    :`<li class="note">Aucune anecdote ne correspond. Essaie un autre mot.</li>`;
+}
+function show(tab){
+  if(!["anecdote","liste","ajouter"].includes(tab))tab="anecdote";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  ["anecdote","liste","ajouter"].forEach(t=>$("p-"+t).hidden=t!==tab);
+  if(location.hash.slice(1)!==tab){try{history.replaceState(null,"","#"+tab)}catch(e){location.hash=tab}}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+$("q").addEventListener("input",e=>{query=e.target.value;renderList()});
+$("chips").onclick=e=>{const b=e.target.closest("button[data-c]");if(b){catF=b.dataset.c===catF?"":b.dataset.c;renderList()}};
+$("bulkGo").onclick=()=>{
+  const lines=$("bulk").value.split(/\n/).map(l=>l.trim()).filter(Boolean);let n=0,skip=0;
+  lines.forEach((ln,k)=>{const f=ln.split("|").map(x=>x.trim());
+    if(!f[0]||!f[1]){skip++;return}
+    const o={id:"m"+Date.now()+"-"+k,mine:true,t:f[0],l:f[1],b:[],c:f[4]||"Insolite",src:"",d:""};
+    if(f[2]){const v=norm(f[3]||"v");o.q=[f[2],!(v.startsWith("f")||v==="0"||v==="non")]}
+    mine.push(o);n++});
+  store.set("anec-mine",mine);render();
+  $("bulkMsg").textContent=n?`${n} anecdote${n>1?"s":""} importée${n>1?"s":""}${skip?`, ${skip} ligne${skip>1?"s":""} ignorée${skip>1?"s":""} (titre ou récit manquant)`:""}.`:"Rien à importer : vérifie le format des lignes.";
+  if(n)$("bulk").value="";
+};
+
+$("exportGo").onclick=async()=>{
+  if(!mine.length){toast("Tu n'as pas encore ajouté d'anecdote");return}
+  const clean=t=>String(t||"").replace(/[|\n\r]+/g," ").trim();
+  const txt=mine.map(m=>[m.t,[m.l,...paras(m)].filter(Boolean).join(" "),m.q?m.q[0]:"",m.q?(m.q[1]?"V":"F"):"",m.c].map(clean).join(" | ")).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast(`${mine.length} anecdote${mine.length>1?"s":""} copiée${mine.length>1?"s":""}`)}catch(e){toast("Copie impossible ici")}
+};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+function go(d){const n=all().length;idx=(idx+d+n)%n;render();window.scrollTo({top:0,behavior:"smooth"})}
+
+$("prev").onclick=()=>go(-1);
+$("next").onclick=()=>go(1);
+$("rand").onclick=()=>{
+  const list=all();let pool=list.map((_,i)=>i).filter(i=>i!==idx);
+  if(qMode){const un=pool.filter(i=>list[i].q&&!(list[i].id in ans));if(un.length)pool=un}
+  if(!pool.length)return;idx=pool[Math.floor(Math.random()*pool.length)];render();window.scrollTo({top:0,behavior:"smooth"})};
+$("fav").onclick=()=>{const id=all()[idx].id;favs.has(id)?favs.delete(id):favs.add(id);store.set("anec-favs",[...favs]);render()};
+$("qmode").onclick=()=>{qMode=!qMode;store.set("anec-qmode",qMode);render()};
+$("reset").onclick=()=>{ans={};store.set("anec-ans",ans);render();toast("Quiz remis à zéro")};
+$("copy").onclick=async()=>{
+  const a=all()[idx];
+  const txt=[a.t,a.l,...paras(a),...(a.hyp||[]).map(([t,d])=>"• "+t+" : "+d),a.x].filter(Boolean).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);toast("Anecdote copiée")}catch(e){toast("Copie impossible ici")}
+};
+$("list").onclick=e=>{const b=e.target.closest("button[data-i]");if(b){idx=+b.dataset.i;render();show("anecdote")}};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select"))return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
+
+$("add").addEventListener("submit",e=>{
+  e.preventDefault();
+  const anaRaw=$("fAna").value.toUpperCase().split(/→|->|=>/).map(s=>s.replace(/[^A-ZÀ-Ÿ]/g,"")).filter(Boolean);
+  const ps=$("fBody").value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  const a={id:"m"+Date.now(),mine:true,c:$("fCat").value,t:$("fTitle").value.trim(),l:ps[0]||"",b:ps.slice(1),src:$("fSrc").value.trim(),
+    d:new Date().toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"})};
+  if(anaRaw.length===2&&anaRaw[0].length===anaRaw[1].length&&anaRaw[0].length<=20)a.an={t:"ana",f:anaRaw[0],to:anaRaw[1]};
+  const qs=$("fQ").value.trim();if(qs)a.q=[qs,$("fQv").value==="1"];
+  mine.push(a);store.set("anec-mine",mine);idx=all().length-1;e.target.reset();render();
+  show("anecdote");toast("Ajoutée au carnet");
+});
+
+render();
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
