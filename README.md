@@ -1,2 +1,2 @@
 # carnet
-Une. Application d’anecdotes
+Une application d’anecdotes
